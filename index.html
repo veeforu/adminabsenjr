@@ -4305,7 +4305,7 @@ function onOpen() {
 }
 
 function menuRebuildDivisionSheets() {
-  ensureSetup_();
+  ensureSetup_(true);
   const ss = getSS_();
   const emps = readEmployees_();
   const divs = getAllDivisions_(emps);
@@ -4313,18 +4313,17 @@ function menuRebuildDivisionSheets() {
 }
 
 function menuRebuildMainQuery() {
-  rebuildJadwalMainFormula_(readEmployees_());
+  rebuildJadwalMainFormula_(readEmployees_(), true);
   SpreadsheetApp.getActiveSpreadsheet().toast('Rumus QUERY gabungan di Jadwal_bulanan diperbarui!', 'Selesai', 5);
 }
 
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'get_init';
-    ensureSetup_();
-
     if (action === 'check_version') {
       return jsonOut_({ ok: true, version: getDataVersion_() });
     }
+    ensureSetup_(false);
 
     if (action === 'get_init') {
       const todayStr = (e && e.parameter && e.parameter.date)
@@ -4564,7 +4563,8 @@ function findSheetFlexible_(ss, targetName) {
   return null;
 }
 
-function ensureSetup_() {
+function ensureSetup_(forceRebuild) {
+  const force = forceRebuild === true;
   const ss = getSS_();
 
   let shP = ss.getSheetByName(SHEET_PRESENSI);
@@ -4612,10 +4612,10 @@ function ensureSetup_() {
   ensureJamDivisiSheet_(ss);
   ensureMasterShiftSheet_(ss);
 
-  // Pastikan Bonus_THR, Pinjaman_Kasbon, dan Payroll_Bulanan otomatis terhubung ke Master_Karyawan via rumus
-  ensureBonusFormulas_(ss);
-  ensureLoansFormulas_(ss);
-  ensurePayrollFormulas_(ss);
+  // Pastikan Bonus_THR, Pinjaman_Kasbon, dan Payroll_Bulanan hanya dibangun ulang jika sheet belum ada atau forceRebuild = true
+  if (force || !ss.getSheetByName('Bonus_THR')) ensureBonusFormulas_(ss);
+  if (force || !ss.getSheetByName('Pinjaman_Kasbon')) ensureLoansFormulas_(ss);
+  if (force || !ss.getSheetByName(SHEET_PAYROLL)) ensurePayrollFormulas_(ss);
 
   let shS = ss.getSheetByName(SHEET_SYSTEM);
   if (!shS) {
@@ -4625,10 +4625,10 @@ function ensureSetup_() {
     shS.appendRow(['DIVISION_SCHEDULES', JSON.stringify(DEFAULT_DIV_SCHEDULES_GS)]);
   }
 
-  // Pastikan semua sheet divisi (berbasis QUERY) & Jadwal_bulanan (rangkuman QUERY semua divisi) siap
+  // Pastikan semua sheet divisi (berbasis QUERY) & Jadwal_bulanan siap TANPA menghapus rumus yang sudah ada
   const emps = readEmployees_();
-  getAllDivisions_(emps).forEach(div => ensureDivisionScheduleSheet_(ss, div));
-  rebuildJadwalMainFormula_(emps);
+  getAllDivisions_(emps).forEach(div => ensureDivisionScheduleSheet_(ss, div, force));
+  rebuildJadwalMainFormula_(emps, force);
 }
 
 function buildDivisionGuideText_(divName) {
@@ -4643,7 +4643,8 @@ function buildDivisionGuideText_(divName) {
   };
 }
 
-function ensureDivisionScheduleSheet_(ss, divName) {
+function ensureDivisionScheduleSheet_(ss, divName, forceRebuild) {
+  const force = forceRebuild === true;
   const sheetName = getDivisionSheetName_(divName);
   let sh = findSheetFlexible_(ss, sheetName);
   const isNew = !sh;
@@ -4745,27 +4746,32 @@ function ensureDivisionScheduleSheet_(ss, divName) {
       });
     }
   } else {
-    // Perbarui panduan jam divisi tanpa menyentuh input manual Leader/PIC (sekaligus pecahkan merge lama jika ada)
-    try { sh.getRange(1, 1, 5, totalCols).breakApart(); } catch (e) {}
-    const writeBannerRow_ = (rowNum, label, text, bg, fg, fontSize, isBold) => {
-      sh.getRange(rowNum, 1, 1, 4).merge().setValue(label)
-        .setFontWeight('bold').setFontSize(fontSize).setBackground(bg).setFontColor(fg).setHorizontalAlignment('left');
-      sh.getRange(rowNum, 5, 1, totalCols - 4).merge().setValue(text)
-        .setFontWeight(isBold ? 'bold' : 'normal').setFontSize(fontSize).setBackground(bg).setFontColor(fg).setHorizontalAlignment('left');
-    };
-    writeBannerRow_(1, 'DIVISI ' + String(divName).toUpperCase(), guide.line1, '#0E4194', '#FFFFFF', 12, true);
-    writeBannerRow_(2, 'ALUR KERJA', guide.line2, '#FFD426', '#111111', 9, true);
-    writeBannerRow_(3, 'KODE SHIFT', guide.line3, '#DBEAFE', '#0E4194', 9, true);
-    writeBannerRow_(4, 'KODE LIBUR', guide.line4, '#F1F5F9', '#334155', 9, false);
-    writeBannerRow_(5, 'PERATURAN', guide.line5, '#FEE2E2', '#991B1B', 9, true);
-    // Pastikan header kolom D baris 7 berubah dari 'Posisi' menjadi 'Jabatan'
-    sh.getRange(ROSTER_HEADER_ROW, 4).setValue('Jabatan');
-    sh.setColumnWidth(4, 145);
-    try { sh.setFrozenColumns(4); } catch (e) {}
+    // Jika rumus A8 & B8 sudah terpasang dan bukan forceRebuild, JANGAN bersihkan/tulis ulang agar A–D tidak hilang timbul
+    const a8Form = String(sh.getRange(ROSTER_START_ROW, 1).getFormula() || '').toUpperCase();
+    const b8Form = String(sh.getRange(ROSTER_START_ROW, 2).getFormula() || '').toUpperCase();
+    const formulasValid = a8Form.indexOf('ARRAYFORMULA') !== -1 && b8Form.indexOf('QUERY') !== -1;
 
-    // WAJIB: Bersihkan sisa teks statis di A8:D107 dan pasang ulang rumus otomatis
-    // (input manual shift Leader/PIC di kolom E8:AI107 tetap aman tidak tersentuh!)
-    applyDivisionSheetFormulas_(sh, divName);
+    if (force) {
+      try { sh.getRange(1, 1, 5, totalCols).breakApart(); } catch (e) {}
+      const writeBannerRow_ = (rowNum, label, text, bg, fg, fontSize, isBold) => {
+        sh.getRange(rowNum, 1, 1, 4).merge().setValue(label)
+          .setFontWeight('bold').setFontSize(fontSize).setBackground(bg).setFontColor(fg).setHorizontalAlignment('left');
+        sh.getRange(rowNum, 5, 1, totalCols - 4).merge().setValue(text)
+          .setFontWeight(isBold ? 'bold' : 'normal').setFontSize(fontSize).setBackground(bg).setFontColor(fg).setHorizontalAlignment('left');
+      };
+      writeBannerRow_(1, 'DIVISI ' + String(divName).toUpperCase(), guide.line1, '#0E4194', '#FFFFFF', 12, true);
+      writeBannerRow_(2, 'ALUR KERJA', guide.line2, '#FFD426', '#111111', 9, true);
+      writeBannerRow_(3, 'KODE SHIFT', guide.line3, '#DBEAFE', '#0E4194', 9, true);
+      writeBannerRow_(4, 'KODE LIBUR', guide.line4, '#F1F5F9', '#334155', 9, false);
+      writeBannerRow_(5, 'PERATURAN', guide.line5, '#FEE2E2', '#991B1B', 9, true);
+      sh.getRange(ROSTER_HEADER_ROW, 4).setValue('Jabatan');
+      sh.setColumnWidth(4, 145);
+      try { sh.setFrozenColumns(4); } catch (e) {}
+    }
+
+    if (force || !formulasValid) {
+      applyDivisionSheetFormulas_(sh, divName);
+    }
   }
   return sh;
 }
@@ -4845,10 +4851,20 @@ function applyDivisionSheetFormulas_(sh, divName) {
  * Sheet Jadwal_bulanan murni berupa rangkuman read-only berbasis rumus QUERY
  * yang menggabungkan seluruh sheet Jadwal_<Divisi> (pemisah ';').
  */
-function rebuildJadwalMainFormula_(empList) {
+function rebuildJadwalMainFormula_(empList, forceRebuild) {
+  const force = forceRebuild === true;
   const ss = getSS_();
   let sh = findSheetFlexible_(ss, SHEET_JADWAL);
+  const isNew = !sh;
   if (!sh) sh = ss.insertSheet(SHEET_JADWAL);
+
+  // Jika sheet sudah ada & rumus A5 sudah QUERY valid dan bukan forceRebuild, jangan hapus/tulis ulang agar tidak berkedip
+  if (!isNew && !force) {
+    const a5Form = String(sh.getRange('A5').getFormula() || '').toUpperCase();
+    if (a5Form.indexOf('QUERY') !== -1) {
+      return sh;
+    }
+  }
 
   const totalCols = 42; // A..AP
   try { sh.getRange(1, 1, 3, totalCols).breakApart(); } catch (e) {}
