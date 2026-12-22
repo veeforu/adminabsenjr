@@ -3611,13 +3611,12 @@ function renderCards(q) {
   }
   empty.classList.add('hidden'); empty.style.display = 'none'; list.classList.remove('hidden');
 
-  if (adminViewMode === 'card') {
-    list.className = 'flex-1 overflow-y-auto px-3 md:pl-7 py-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 content-start pb-4';
-  } else {
-    list.className = 'flex-1 overflow-y-auto px-3 md:pl-7 py-3 space-y-2.5 pb-4';
-  }
+  list.className = 'flex-1 min-h-0 overflow-y-auto px-3 md:pl-7 py-3 pb-4';
+  const innerWrapClass = adminViewMode === 'card'
+    ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-stretch'
+    : 'space-y-2.5';
 
-  list.innerHTML = filtered.map(emp => {
+  const cardsHtml = filtered.map(emp => {
     const idx = employees.indexOf(emp);
     const sel = selectedIds.has(idx);
     const eff = getEffectiveScheduleForEmployee(emp);
@@ -3667,33 +3666,18 @@ function renderCards(q) {
     const cardClick = inSelectMode ? `toggleSelect(${idx})` : `showDetail(${idx})`;
 
     if (adminViewMode === 'card') {
-      const initials = (emp.nama || 'EM').split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
-      const mediaHtml = photoInfo.latest
-        ? `<div class="relative aspect-[16/9] bg-black overflow-hidden border-b-2 border-[var(--card-border)]">
-            <img src="${escapeHtml(normalizePhotoUrl(photoInfo.latest.src))}" referrerpolicy="no-referrer" alt="${escapeHtml(emp.nama)}"
-              class="w-full h-full object-cover"
-              onerror="handlePhotoImgError(this, '${escapeHtml(photoInfo.latest.src || '')}')" />
-            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2.5 py-1.5 flex items-center justify-between text-white text-[10px] font-bold">
-              <span>${escapeHtml(photoInfo.latest.label)} • ${escapeHtml(photoInfo.latest.time || '-')}</span>
-              <span class="bg-black/60 px-1.5 py-0.5 rounded-md">📷 ${photoInfo.count} foto</span>
+      return `<div class="fade-in rounded-2xl h-full flex flex-col ${sel ? 'border-[3px] border-[var(--primary)] bg-[#FFD426]/15 shadow-[0_4px_0_var(--ink-shadow)]' : 'jr-card'} hover:-translate-y-0.5 transition-transform" data-idx="${idx}">
+        <div class="p-3.5 flex-1 flex flex-col gap-2 cursor-pointer" onclick="${cardClick}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <p class="text-sm font-extrabold leading-snug truncate hover:underline hover:text-[var(--primary)] cursor-pointer" title="Klik untuk cek foto & data ${escapeHtml(emp.nama)}">${highlightText(emp.nama, q)}</p>
+                ${photoBadgeHtml}
+              </div>
+              <p class="text-[11px] text-[var(--muted-foreground)] font-bold truncate mt-0.5">Divisi ${highlightText(eff.divisi, q)}</p>
             </div>
-            <span class="status-pill ${statusClass} absolute top-2 right-2 text-[10px] py-0.5 px-2">${statusIcon} ${escapeHtml(statusText)}</span>
-          </div>`
-        : `<div class="relative aspect-[16/9] bg-[var(--content)] border-b-2 border-[var(--card-border)] flex flex-col items-center justify-center gap-1">
-            <div class="w-12 h-12 rounded-2xl bg-[#FFD426] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center font-black text-base">${escapeHtml(initials)}</div>
-            <span class="text-[10px] font-bold text-[var(--muted-foreground)]">Belum ada foto absen</span>
-            <span class="status-pill ${statusClass} absolute top-2 right-2 text-[10px] py-0.5 px-2">${statusIcon} ${escapeHtml(statusText)}</span>
-          </div>`;
-
-      return `<div class="fade-in rounded-3xl flex flex-col ${sel ? 'border-[3px] border-[var(--primary)] bg-[#FFD426]/15 shadow-[0_4px_0_var(--ink-shadow)]' : 'jr-card'} overflow-hidden cursor-pointer hover:-translate-y-0.5 transition-transform" data-idx="${idx}" onclick="${cardClick}">
-        <div class="relative">
-          ${inSelectMode ? `<div class="w-6 h-6 rounded-lg border-2 ${sel ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--border)] bg-[var(--card)]'} flex items-center justify-center absolute top-2 left-2 z-10">${sel ? '<svg class="w-3.5 h-3.5 text-[var(--primary-foreground)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}</div>` : ''}
-          ${mediaHtml}
-        </div>
-        <div class="p-3.5 flex-1 flex flex-col gap-2">
-          <div class="min-w-0">
-            <p class="text-sm font-extrabold leading-snug truncate hover:underline hover:text-[var(--primary)] cursor-pointer" title="Klik untuk cek foto & data ${escapeHtml(emp.nama)}">${highlightText(emp.nama, q)}</p>
-            <p class="text-[11px] text-[var(--muted-foreground)] font-bold truncate">Divisi ${highlightText(eff.divisi, q)}</p>
+            ${inSelectMode ? `<div class="w-5 h-5 rounded-md border-2 ${sel ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--border)]'} flex items-center justify-center flex-shrink-0 mt-0.5">${sel ? '<svg class="w-3 h-3 text-[var(--primary-foreground)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}</div>`
+            : `<span class="status-pill ${statusClass} flex-shrink-0 text-[10px] py-0.5 px-2">${statusIcon} ${escapeHtml(statusText)}</span>`}
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -3701,15 +3685,10 @@ function renderCards(q) {
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold ${eff.badgeClass}">${escapeHtml(schedText)}</span>
           </div>
 
-          <div class="grid grid-cols-3 gap-1 text-center bg-[var(--content)] p-1.5 rounded-xl border border-[var(--border)] text-[10px] mt-auto">
-            <div><span class="block text-[9px] font-bold text-[var(--muted-foreground)]">In</span><strong class="font-mono">${escapeHtml(emp.checkIn || '-')}</strong></div>
-            <div><span class="block text-[9px] font-bold text-[var(--muted-foreground)]">Break</span><strong class="font-mono">${escapeHtml(emp.breakStart || '-')}</strong></div>
-            <div><span class="block text-[9px] font-bold text-[var(--muted-foreground)]">Out</span><strong class="font-mono">${escapeHtml(emp.checkOut || '-')}</strong></div>
-          </div>
+          ${timeSummary ? `<div class="pt-2 border-t-2 border-dashed border-[var(--card-border)] text-[10.5px] text-[var(--muted-foreground)] flex flex-wrap gap-x-1.5 font-medium">${timeSummary}</div>` : ''}
 
-          ${!inSelectMode ? `<div class="flex items-center gap-1.5 pt-1 flex-wrap" onclick="event.stopPropagation()">
-            <button type="button" onclick="showDetail(${idx})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-[var(--content)] text-[var(--foreground)] jr-btn cursor-pointer" title="Lihat Foto & Data">👁 Detail</button>
-            <div class="flex items-center gap-1.5 ml-auto flex-wrap">${actionButtons}</div>
+          ${!inSelectMode ? `<div class="mt-auto pt-2 flex items-center justify-end gap-1.5 flex-wrap" onclick="event.stopPropagation()">
+            ${actionButtons}
           </div>` : ''}
         </div>
       </div>`;
@@ -3744,6 +3723,7 @@ function renderCards(q) {
       </div>
     </div>`;
   }).join('');
+  list.innerHTML = `<div class="${innerWrapClass}">${cardsHtml}</div>`;
 }
 
 function showDetail(idx) {
