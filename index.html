@@ -3544,6 +3544,52 @@ function updateAdminViewModeButtons() {
   if (cardBtn) cardBtn.className = adminViewMode === 'card' ? activeCls : idleCls;
 }
 
+function extractDriveFileId(url) {
+  if (!url || typeof url !== 'string') return '';
+  const s = url.trim();
+  let m = s.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+  if (m) return m[1];
+  m = s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+  if (m) return m[1];
+  return '';
+}
+
+function normalizePhotoUrl(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  let s = raw.trim();
+  if (!s || s === '-') return '';
+  const hl = s.match(/^=HYPERLINK\(\s*"([^"]+)"/i);
+  if (hl) s = hl[1];
+  if (s.startsWith('data:image/')) return s;
+  const driveId = extractDriveFileId(s);
+  if (driveId) return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
+  if (s.startsWith('http://') || s.startsWith('https://')) return s;
+  return '';
+}
+
+function handlePhotoImgError(imgEl, rawUrl) {
+  const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+  const driveId = extractDriveFileId(rawUrl);
+  if (driveId && step === 0) {
+    imgEl.dataset.fallbackStep = '1';
+    imgEl.src = `https://lh3.googleusercontent.com/d/${driveId}=w1000`;
+    return;
+  }
+  if (driveId && step === 1) {
+    imgEl.dataset.fallbackStep = '2';
+    imgEl.src = `https://drive.google.com/uc?export=view&id=${driveId}`;
+    return;
+  }
+  imgEl.onerror = null;
+  imgEl.style.display = 'none';
+  if (imgEl.parentElement && !imgEl.parentElement.querySelector('.photo-fallback-msg')) {
+    const msg = document.createElement('div');
+    msg.className = 'photo-fallback-msg w-full h-full flex flex-col items-center justify-center p-2 text-center text-white/80 text-[10px]';
+    msg.innerHTML = '<span class="text-lg mb-1">🖼️</span><span>Foto tersimpan di Drive</span>';
+    imgEl.parentElement.appendChild(msg);
+  }
+}
+
 function getLatestEmployeePhotoInfo(emp) {
   const candidates = [
     { src: emp.photoOut, label: 'Pulang', time: emp.checkOut },
