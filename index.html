@@ -442,7 +442,7 @@
       </div>
 
       <!-- Search + Barcode/QR Scanner -->
-      <div class="px-4 pb-3 bg-[var(--card)] pt-3 border-t-2 border-[#111111]">
+      <div class="px-4 md:pl-7 pb-3 bg-[var(--card)] pt-3 border-t-2 border-[#111111]">
         <div class="relative flex items-center">
           <svg class="absolute left-3.5 w-4 h-4 text-[var(--muted-foreground)] pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -493,8 +493,8 @@
         </div>
       </div>
 
-      <!-- Live Clock & KPI Counters -->
-      <div class="px-4 py-2 flex items-center justify-between gap-2 text-[11px] border-t-2 border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] overflow-x-auto scrollbar-hide whitespace-nowrap">
+      <!-- Live Clock, View Toggle & KPI Counters -->
+      <div class="px-4 md:pl-7 py-2 flex items-center justify-between gap-2 text-[11px] border-t-2 border-[var(--card-border)] bg-[var(--content)] text-[var(--foreground)] overflow-x-auto scrollbar-hide whitespace-nowrap">
         <div class="flex items-center gap-2.5 font-bold">
           <span class="text-[var(--muted-foreground)]"><strong id="resultCount" class="text-[var(--foreground)]">0</strong> karyawan</span>
           <span class="opacity-40">•</span>
@@ -502,14 +502,26 @@
           <span class="text-[var(--warning)] font-extrabold">⚠ <span id="statTerlambat">0</span></span>
           <span class="text-[var(--error)] font-extrabold">✕ <span id="statAbsen">0</span></span>
         </div>
-        <div id="kioskLiveClock" class="font-mono font-extrabold text-[#111111] bg-[#FFD426] border border-[#111111] px-2.5 py-0.5 rounded-lg">00:00:00</div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <div class="inline-flex items-center bg-[var(--card)] border-2 border-[var(--border)] rounded-xl p-0.5 gap-0.5" role="group" aria-label="Mode Tampilan">
+            <button type="button" id="viewModeListBtn" onclick="setAdminViewMode('list')" title="Tampilan List" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold cursor-pointer flex items-center gap-1 transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <span>List</span>
+            </button>
+            <button type="button" id="viewModeCardBtn" onclick="setAdminViewMode('card')" title="Tampilan Card" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold cursor-pointer flex items-center gap-1 transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+              <span>Card</span>
+            </button>
+          </div>
+          <div id="kioskLiveClock" class="font-mono font-extrabold text-[#111111] bg-[#FFD426] border border-[#111111] px-2.5 py-0.5 rounded-lg">00:00:00</div>
+        </div>
       </div>
     </header>
 
     <!-- Middle Area (Card / List) between Top Bar & Down Bar -->
     <div class="flex-1 min-h-0 relative flex flex-col overflow-hidden">
       <!-- List Seluruh Karyawan (Admin/Kios) -->
-      <main id="employeeList" class="flex-1 overflow-y-auto px-3 py-3 space-y-2.5 pb-4"></main>
+      <main id="employeeList" class="flex-1 overflow-y-auto px-3 md:pl-7 py-3 space-y-2.5 pb-4"></main>
 
       <!-- Empty State -->
       <div id="emptyState" class="hidden flex-1 flex-col items-center justify-center px-6 pb-4">
@@ -3504,6 +3516,45 @@ function filterData() {
   updateStats();
 }
 
+const KEY_ADMIN_VIEW_MODE = 'absensi_admin_view_mode_v1';
+let adminViewMode = 'list';
+
+function loadAdminViewMode() {
+  try {
+    const saved = localStorage.getItem(KEY_ADMIN_VIEW_MODE);
+    if (saved === 'card' || saved === 'list') adminViewMode = saved;
+  } catch (e) {}
+  updateAdminViewModeButtons();
+}
+
+function setAdminViewMode(mode) {
+  adminViewMode = mode === 'card' ? 'card' : 'list';
+  try { localStorage.setItem(KEY_ADMIN_VIEW_MODE, adminViewMode); } catch (e) {}
+  updateAdminViewModeButtons();
+  const qEl = document.getElementById('searchInput');
+  renderCards(qEl ? qEl.value.trim().toLowerCase() : '');
+}
+
+function updateAdminViewModeButtons() {
+  const listBtn = document.getElementById('viewModeListBtn');
+  const cardBtn = document.getElementById('viewModeCardBtn');
+  const activeCls = 'px-2 py-0.5 rounded-lg text-[10px] font-extrabold cursor-pointer flex items-center gap-1 transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]';
+  const idleCls = 'px-2 py-0.5 rounded-lg text-[10px] font-extrabold cursor-pointer flex items-center gap-1 transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+  if (listBtn) listBtn.className = adminViewMode === 'list' ? activeCls : idleCls;
+  if (cardBtn) cardBtn.className = adminViewMode === 'card' ? activeCls : idleCls;
+}
+
+function getLatestEmployeePhotoInfo(emp) {
+  const candidates = [
+    { src: emp.photoOut, label: 'Pulang', time: emp.checkOut },
+    { src: emp.photoBreakEnd, label: 'Selesai Istirahat', time: emp.breakEnd },
+    { src: emp.photoBreakStart, label: 'Mulai Istirahat', time: emp.breakStart },
+    { src: emp.photoIn, label: 'Masuk', time: emp.checkIn }
+  ];
+  const valid = candidates.filter(c => normalizePhotoUrl(c.src));
+  return { latest: valid[0] || null, count: valid.length };
+}
+
 function renderCards(q) {
   const list = document.getElementById('employeeList');
   const empty = document.getElementById('emptyState');
@@ -3513,6 +3564,12 @@ function renderCards(q) {
     return;
   }
   empty.classList.add('hidden'); empty.style.display = 'none'; list.classList.remove('hidden');
+
+  if (adminViewMode === 'card') {
+    list.className = 'flex-1 overflow-y-auto px-3 md:pl-7 py-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 content-start pb-4';
+  } else {
+    list.className = 'flex-1 overflow-y-auto px-3 md:pl-7 py-3 space-y-2.5 pb-4';
+  }
 
   list.innerHTML = filtered.map(emp => {
     const idx = employees.indexOf(emp);
@@ -3528,6 +3585,10 @@ function renderCards(q) {
     const onBreak = emp.breakStart && emp.breakStart !== '-' && (!emp.breakEnd || emp.breakEnd === '-');
     const doneBreak = emp.breakStart && emp.breakStart !== '-' && emp.breakEnd && emp.breakEnd !== '-';
     const hasOut = emp.checkOut && emp.checkOut !== '-';
+    const photoInfo = getLatestEmployeePhotoInfo(emp);
+    const photoBadgeHtml = photoInfo.count > 0
+      ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#DBEAFE] text-[#0E4194] border border-[#111111]/30 flex-shrink-0" title="Klik nama untuk melihat ${photoInfo.count} foto absen">📷 ${photoInfo.count}</span>`
+      : '';
 
     let timeSummary = '';
     if (hasIn) {
@@ -3557,12 +3618,65 @@ function renderCards(q) {
     }
 
     const schedText = eff.isWork ? `${eff.code} (${eff.masuk}-${eff.keluar})` : `${eff.code} (${eff.shiftLabel})`;
+    const cardClick = inSelectMode ? `toggleSelect(${idx})` : `showDetail(${idx})`;
+
+    if (adminViewMode === 'card') {
+      const initials = (emp.nama || 'EM').split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+      const mediaHtml = photoInfo.latest
+        ? `<div class="relative aspect-[16/9] bg-black overflow-hidden border-b-2 border-[var(--card-border)]">
+            <img src="${escapeHtml(normalizePhotoUrl(photoInfo.latest.src))}" referrerpolicy="no-referrer" alt="${escapeHtml(emp.nama)}"
+              class="w-full h-full object-cover"
+              onerror="handlePhotoImgError(this, '${escapeHtml(photoInfo.latest.src || '')}')" />
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2.5 py-1.5 flex items-center justify-between text-white text-[10px] font-bold">
+              <span>${escapeHtml(photoInfo.latest.label)} • ${escapeHtml(photoInfo.latest.time || '-')}</span>
+              <span class="bg-black/60 px-1.5 py-0.5 rounded-md">📷 ${photoInfo.count} foto</span>
+            </div>
+            <span class="status-pill ${statusClass} absolute top-2 right-2 text-[10px] py-0.5 px-2">${statusIcon} ${escapeHtml(statusText)}</span>
+          </div>`
+        : `<div class="relative aspect-[16/9] bg-[var(--content)] border-b-2 border-[var(--card-border)] flex flex-col items-center justify-center gap-1">
+            <div class="w-12 h-12 rounded-2xl bg-[#FFD426] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center font-black text-base">${escapeHtml(initials)}</div>
+            <span class="text-[10px] font-bold text-[var(--muted-foreground)]">Belum ada foto absen</span>
+            <span class="status-pill ${statusClass} absolute top-2 right-2 text-[10px] py-0.5 px-2">${statusIcon} ${escapeHtml(statusText)}</span>
+          </div>`;
+
+      return `<div class="fade-in rounded-3xl flex flex-col ${sel ? 'border-[3px] border-[var(--primary)] bg-[#FFD426]/15 shadow-[0_4px_0_var(--ink-shadow)]' : 'jr-card'} overflow-hidden cursor-pointer hover:-translate-y-0.5 transition-transform" data-idx="${idx}" onclick="${cardClick}">
+        <div class="relative">
+          ${inSelectMode ? `<div class="w-6 h-6 rounded-lg border-2 ${sel ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--border)] bg-[var(--card)]'} flex items-center justify-center absolute top-2 left-2 z-10">${sel ? '<svg class="w-3.5 h-3.5 text-[var(--primary-foreground)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}</div>` : ''}
+          ${mediaHtml}
+        </div>
+        <div class="p-3.5 flex-1 flex flex-col gap-2">
+          <div class="min-w-0">
+            <p class="text-sm font-extrabold leading-snug truncate hover:underline hover:text-[var(--primary)] cursor-pointer" title="Klik untuk cek foto & data ${escapeHtml(emp.nama)}">${highlightText(emp.nama, q)}</p>
+            <p class="text-[11px] text-[var(--muted-foreground)] font-bold truncate">Divisi ${highlightText(eff.divisi, q)}</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[var(--content)] border border-[var(--border)] text-[var(--link)]">${highlightText(emp.nik, q)}</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold ${eff.badgeClass}">${escapeHtml(schedText)}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1 text-center bg-[var(--content)] p-1.5 rounded-xl border border-[var(--border)] text-[10px] mt-auto">
+            <div><span class="block text-[9px] font-bold text-[var(--muted-foreground)]">In</span><strong class="font-mono">${escapeHtml(emp.checkIn || '-')}</strong></div>
+            <div><span class="block text-[9px] font-bold text-[var(--muted-foreground)]">Break</span><strong class="font-mono">${escapeHtml(emp.breakStart || '-')}</strong></div>
+            <div><span class="block text-[9px] font-bold text-[var(--muted-foreground)]">Out</span><strong class="font-mono">${escapeHtml(emp.checkOut || '-')}</strong></div>
+          </div>
+
+          ${!inSelectMode ? `<div class="flex items-center gap-1.5 pt-1 flex-wrap" onclick="event.stopPropagation()">
+            <button type="button" onclick="showDetail(${idx})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-[var(--content)] text-[var(--foreground)] jr-btn cursor-pointer" title="Lihat Foto & Data">👁 Detail</button>
+            <div class="flex items-center gap-1.5 ml-auto flex-wrap">${actionButtons}</div>
+          </div>` : ''}
+        </div>
+      </div>`;
+    }
 
     return `<div class="fade-in rounded-3xl ${sel ? 'border-[3px] border-[var(--primary)] bg-[#FFD426]/15 shadow-[0_4px_0_var(--ink-shadow)]' : 'jr-card'} overflow-hidden" data-idx="${idx}">
-      <div class="p-4 cursor-pointer" onclick="${inSelectMode ? `toggleSelect(${idx})` : `showDetail(${idx})`}">
+      <div class="p-4 cursor-pointer" onclick="${cardClick}">
         <div class="flex items-start justify-between gap-2 mb-2">
           <div class="flex-1 min-w-0">
-            <p class="text-[15px] font-extrabold leading-snug truncate">${highlightText(emp.nama, q)}</p>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <p class="text-[15px] font-extrabold leading-snug truncate hover:underline hover:text-[var(--primary)] cursor-pointer" title="Klik untuk cek foto & data ${escapeHtml(emp.nama)}">${highlightText(emp.nama, q)}</p>
+              ${photoBadgeHtml}
+            </div>
             <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5 font-bold">Divisi ${highlightText(eff.divisi, q)}</p>
           </div>
           ${inSelectMode ? `<div class="w-6 h-6 rounded-lg border-2 ${sel ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--border)]'} flex items-center justify-center flex-shrink-0 mt-0.5">${sel ? '<svg class="w-3.5 h-3.5 text-[var(--primary-foreground)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}</div>`
@@ -6853,6 +6967,7 @@ function toggleDesktopSidebarPin() {
 // ════════════════════════════════════════════════════════════════════════════
 function init() {
   startLiveClocks();
+  loadAdminViewMode();
   loadDivisionSchedules();
   loadMonthlyRoster();
   loadPayrollData();
