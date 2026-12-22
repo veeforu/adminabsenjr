@@ -2295,8 +2295,63 @@ function isAdminKioskActive() {
   return true;
 }
 
-function stopAutoSyncTimer() {}
-function startAutoSyncTimer() {}
+let autoSyncTimerId = null;
+
+function stopAutoSyncTimer() {
+  if (autoSyncTimerId !== null) {
+    clearInterval(autoSyncTimerId);
+    autoSyncTimerId = null;
+  }
+}
+
+function startAutoSyncTimer() {
+  stopAutoSyncTimer();
+  autoSyncTimerId = setInterval(() => {
+    checkForRemoteChanges(true);
+  }, 15000);
+}
+
+let lastKnownDataVersion = '';
+let isCheckingVersion = false;
+
+function hasUnsavedAdminModalOpen() {
+  const editIds = ['modal-add', 'modal-schedule', 'modal-payroll', 'modal-payroll-edit', 'modal-import'];
+  return editIds.some(id => {
+    const el = document.getElementById(id);
+    return el && !el.classList.contains('hidden');
+  });
+}
+
+async function checkForRemoteChanges(isKiosk = false) {
+  if (isCheckingVersion || pendingAttendanceUploads > 0) return false;
+  if (isKiosk && hasUnsavedAdminModalOpen()) return false;
+  const cfg = getConfig();
+  if (!cfg.webAppUrl) return false;
+
+  isCheckingVersion = true;
+  try {
+    const resp = await fetch(`${cfg.webAppUrl}?action=check_version&t=${Date.now()}`);
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    if (!data.ok || !data.version) return false;
+
+    const remoteVer = String(data.version);
+    if (!lastKnownDataVersion) {
+      lastKnownDataVersion = remoteVer;
+      return false;
+    }
+    if (remoteVer !== lastKnownDataVersion) {
+      await syncNowWithSheets(isKiosk);
+      return true;
+    }
+  } catch (e) {
+    // Abaikan error polling ringan agar tidak mengganggu pengguna
+  } finally {
+    isCheckingVersion = false;
+  }
+  return false;
+}
+
 function populateLoginDatalist() {}
 function autoFillLoginName() {}
 function renderEmployeeDashboard() {}
@@ -2331,6 +2386,7 @@ async function syncNowWithSheets(isKiosk = false) {
       const data = await resp.json();
 
       if (data.ok) {
+        if (data.version) lastKnownDataVersion = String(data.version);
         const remoteAdminPin = data.adminPin || (data.config && data.config.adminPin) || (data.settings && data.settings.adminPin);
         if (remoteAdminPin) {
           const curCfg = getConfig();
@@ -2770,6 +2826,7 @@ async function pushPayloadToSheets(payload, silent = false) {
     const data = await res.json();
     lastPushResponse = data;
     if (data.ok) {
+      if (data.version) lastKnownDataVersion = String(data.version);
       if (!silent) showToast('Tersimpan di Google Sheets & Drive!', 'success');
       return true;
     } else {
@@ -4265,6 +4322,10 @@ function doGet(e) {
     const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'get_init';
     ensureSetup_();
 
+    if (action === 'check_version') {
+      return jsonOut_({ ok: true, version: getDataVersion_() });
+    }
+
     if (action === 'get_init') {
       const todayStr = (e && e.parameter && e.parameter.date)
         ? String(e.parameter.date).trim()
@@ -4274,6 +4335,7 @@ function doGet(e) {
       const roster = readAllMonthlyRoster_(employees);
       return jsonOut_({
         ok: true,
+        version: getDataVersion_(),
         adminPin: getSystemSetting_('ADMIN_PIN') || '8888',
         divisions: divisions,
         employees: employees,
@@ -4338,7 +4400,7 @@ function doPost(e) {
         }
       }
       upsertAttendanceRow_(body, photoUrl);
-      return jsonOut_({ ok: true, photoUrl: photoUrl, photoError: photoError });
+      return jsonOut_({ ok: true, version: bumpDataVersion_(), photoUrl: photoUrl, photoError: photoError });
     }
 
     if (action === 'upsert_employee' && body.employee) {
@@ -4347,37 +4409,37 @@ function doPost(e) {
       // Pastikan sheet divisi baru otomatis terbuat & rumus QUERY Jadwal_bulanan diperbarui
       getAllDivisions_(emps).forEach(div => ensureDivisionScheduleSheet_(getSS_(), div));
       rebuildJadwalMainFormula_(emps);
-      return jsonOut_({ ok: true, divisions: getAllDivisions_(emps) });
+      return jsonOut_({ ok: true, version: bumpDataVersion_(), divisions: getAllDivisions_(emps) });
     }
 
     if (action === 'update_pin') {
       updateEmployeePin_(body.nik, body.newPin);
-      return jsonOut_({ ok: true });
+      return jsonOut_({ ok: true, version: bumpDataVersion_() });
     }
 
     if (action === 'update_admin_pin') {
       setSystemSetting_('ADMIN_PIN', String(body.adminPin || '8888').trim());
-      return jsonOut_({ ok: true });
+      return jsonOut_({ ok: true, version: bumpDataVersion_() });
     }
 
     if (action === 'update_geofence') {
       setSystemSetting_('GEOFENCE_CONFIG', JSON.stringify(body.geofenceConfig || {}));
-      return jsonOut_({ ok: true });
+      return jsonOut_({ ok: true, version: bumpDataVersion_() });
     }
 
     if (action === 'delete_employees' && Array.isArray(body.niks)) {
       deleteEmployeesEverywhere_(body.niks, body.date);
-      return jsonOut_({ ok: true });
+      return jsonOut_({ ok: true, version: bumpDataVersion_() });
     }
 
     if (action === 'reset_today') {
       resetTodayRows_(body.date);
-      return jsonOut_({ ok: true });
+      return jsonOut_({ ok: true, version: bumpDataVersion_() });
     }
 
     if (action === 'clear_all_except_master_pin') {
       clearAllExceptMasterAndPin_();
-      return jsonOut_({ ok: true });
+      return jsonOut_({ ok: true, version: bumpDataVersion_() });
     }
 
     if (action === 'save_monthly_roster') {
@@ -4393,7 +4455,7 @@ function doPost(e) {
         writeMonthlyRosterToSheets_(targetMonth, body.monthlyRoster, emps);
       }
       rebuildJadwalMainFormula_(emps);
-      return jsonOut_({ ok: true, monthlyRoster: readAllMonthlyRoster_(emps), divisions: getAllDivisions_(emps) });
+      return jsonOut_({ ok: true, version: bumpDataVersion_(), monthlyRoster: readAllMonthlyRoster_(emps), divisions: getAllDivisions_(emps) });
     }
 
     if (action === 'save_payroll') {
@@ -4419,18 +4481,18 @@ function doPost(e) {
         rebuildJadwalMainFormula_(emps);
       }
       const dbUrl = backupDatabaseToDrive_();
-      return jsonOut_({ ok: true, backupUrl: dbUrl });
+      return jsonOut_({ ok: true, version: bumpDataVersion_(), backupUrl: dbUrl });
     }
 
     if (action === 'backup_drive') {
       const dbUrl = backupDatabaseToDrive_();
-      return jsonOut_({ ok: true, backupUrl: dbUrl });
+      return jsonOut_({ ok: true, version: bumpDataVersion_(), backupUrl: dbUrl });
     }
 
     if (action === 'save_payroll_settings') {
       if (body.payrollSettings) setSystemSetting_('PAYROLL_SETTINGS', JSON.stringify(body.payrollSettings));
       if (Array.isArray(body.employees)) syncEmployeesList_(body.employees);
-      return jsonOut_({ ok: true });
+      return jsonOut_({ ok: true, version: bumpDataVersion_() });
     }
 
     if (action === 'sync_all') {
@@ -4446,7 +4508,7 @@ function doPost(e) {
       const emps = readEmployees_();
       getAllDivisions_(emps).forEach(div => ensureDivisionScheduleSheet_(getSS_(), div));
       rebuildJadwalMainFormula_(emps);
-      return jsonOut_({ ok: true, divisions: getAllDivisions_(emps) });
+      return jsonOut_({ ok: true, version: bumpDataVersion_(), divisions: getAllDivisions_(emps) });
     }
 
     return jsonOut_({ ok: false, error: 'Action POST tidak dikenal' });
@@ -4905,6 +4967,7 @@ function parseMonthKeyGS_(val, fallbackMonth) {
 function onEdit(e) {
   try {
     if (!e || !e.range) return;
+    bumpDataVersion_();
     const sh = e.range.getSheet();
     const name = sh.getName();
 
@@ -5699,6 +5762,28 @@ function backupDatabaseToDrive_() {
 
 function getSS_() {
   return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SPREADSHEET_ID);
+}
+
+function getDataVersion_() {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    let v = props.getProperty('DATA_VERSION');
+    if (!v) {
+      v = String(Date.now());
+      props.setProperty('DATA_VERSION', v);
+    }
+    return v;
+  } catch (e) {
+    return String(Date.now());
+  }
+}
+
+function bumpDataVersion_() {
+  const v = String(Date.now());
+  try {
+    PropertiesService.getScriptProperties().setProperty('DATA_VERSION', v);
+  } catch (e) {}
+  return v;
 }
 
 function jsonOut_(obj) {
@@ -6774,18 +6859,13 @@ function init() {
 
   initDeviceMode();
 
-  // Matikan SEMUA auto-sync ketika berada di Mode Admin / Kios (aman untuk iOS Safari, visibilitychange & bfcache).
-  // Di Mode Admin / Kios, sync hanya berjalan saat ada perubahan disimpan atau tombol Sync manual ditekan.
-  if (!isAdminKioskActive()) {
-    syncNowWithSheets(false);
-    startAutoSyncTimer();
-  } else {
-    stopAutoSyncTimer();
-  }
+  // Auto-sync berbasis perubahan: hanya menarik ulang data penuh ketika ada perubahan di HTML atau Spreadsheet
+  syncNowWithSheets(true);
+  startAutoSyncTimer();
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !isAdminKioskActive()) {
-      syncNowWithSheets(false);
+    if (document.visibilityState === 'visible') {
+      checkForRemoteChanges(true);
     }
   });
 
@@ -6807,9 +6887,7 @@ function init() {
   }, 30000);
 
   window.addEventListener('pageshow', () => {
-    if (isAdminKioskActive()) {
-      stopAutoSyncTimer();
-    }
+    checkForRemoteChanges(true);
     if (loadPendingAttendanceQueue().length > 0) {
       flushPendingAttendanceQueue(false);
     }
