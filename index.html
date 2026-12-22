@@ -2103,15 +2103,20 @@ async function saveMasterScheduleAll() {
   if (loggedInUser) renderEmployeeDashboard();
   closeModal('schedule');
 
-  showToast(`Master jadwal ${formatMonthKeyIndonesian(activeRosterMonthKey)} berhasil disimpan!`, 'success');
-
-  await pushPayloadToSheets({
+  const synced = await pushPayloadToSheets({
     action: 'save_monthly_roster',
     monthKey: activeRosterMonthKey,
-    overwriteFromHtml: false,
+    overwriteFromHtml: true,
+    monthlyRoster: monthlyRoster,
     divisionSchedules: divisionSchedules,
     employees: employees
   }, true);
+
+  if (synced) {
+    showToast(`Master jadwal ${formatMonthKeyIndonesian(activeRosterMonthKey)} tersinkronisasi ke Google Sheets!`, 'success');
+  } else {
+    showToast(`Tersimpan lokal (${formatMonthKeyIndonesian(activeRosterMonthKey)}), gagal kirim ke Google Sheets.`, 'error');
+  }
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -4376,11 +4381,17 @@ function doPost(e) {
     }
 
     if (action === 'save_monthly_roster') {
-      // Sheet-first: tidak menimpa input manual Leader/PIC di sheet divisi
-      if (body.divisionSchedules) setSystemSetting_('DIVISION_SCHEDULES', JSON.stringify(body.divisionSchedules));
+      if (body.divisionSchedules) {
+        setSystemSetting_('DIVISION_SCHEDULES', JSON.stringify(body.divisionSchedules));
+        writeJamDivisiSheet_(body.divisionSchedules);
+      }
       if (Array.isArray(body.employees)) syncEmployeesList_(body.employees);
       const emps = readEmployees_();
       getAllDivisions_(emps).forEach(div => ensureDivisionScheduleSheet_(getSS_(), div));
+      if (body.overwriteFromHtml && body.monthlyRoster && typeof body.monthlyRoster === 'object') {
+        const targetMonth = body.monthKey || Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
+        writeMonthlyRosterToSheets_(targetMonth, body.monthlyRoster, emps);
+      }
       rebuildJadwalMainFormula_(emps);
       return jsonOut_({ ok: true, monthlyRoster: readAllMonthlyRoster_(emps), divisions: getAllDivisions_(emps) });
     }
@@ -4941,6 +4952,75 @@ function readAllMonthlyRoster_(empList) {
     });
   });
   return rosterMap;
+}
+
+function writeMonthlyRosterToSheets_(monthKey, monthlyRosterObj, empList) {
+  const ss = getSS_();
+  const emps = Array.isArray(empList) ? empList : readEmployees_();
+  const targetMonthData = (monthlyRosterObj && monthlyRosterObj[monthKey]) || {};
+  SpreadsheetApp.flush();
+
+  getAllDivisions_(emps).forEach(div => {
+    const sh = findSheetFlexible_(ss, getDivisionSheetName_(div));
+    if (!sh) return;
+    const lastRow = Math.max(sh.getLastRow(), ROSTER_START_ROW);
+    const numRows = Math.min(Math.max(1, lastRow - ROSTER_START_ROW + 1), ROSTER_MAX_ROWS);
+    const nikVals = sh.getRange(ROSTER_START_ROW, 2, numRows, 1).getValues();
+    const dayRange = sh.getRange(ROSTER_START_ROW, 5, numRows, 31);
+    const existingDays = dayRange.getValues();
+    let changed = false;
+
+    for (let i = 0; i < numRows; i++) {
+      const nik = String(nikVals[i][0] || '').toUpperCase().trim();
+      if (!nik || !targetMonthData[nik]) continue;
+      const empDays = targetMonthData[nik];
+      for (let d = 1; d <= 31; d++) {
+        if (Object.prototype.hasOwnProperty.call(empDays, String(d))) {
+          const code = normalizeShiftCodeGS_(empDays[String(d)]);
+          if (existingDays[i][d - 1] !== code) {
+            existingDays[i][d - 1] = code;
+            changed = true;
+          }
+        }
+      }
+    }
+    if (changed) {
+      dayRange.setValues(existingDays);
+    }
+  });
+
+  setSystemSetting_('MONTHLY_ROSTER', JSON.stringify(monthlyRosterObj || {}));
+  SpreadsheetApp.flush();
+}
+
+function writeJamDivisiSheet_(schedulesObj) {
+  if (!schedulesObj || typeof schedulesObj !== 'object') return;
+  const ss = getSS_();
+  const sh = ensureJamDivisiSheet_(ss);
+  const labelMap = { P: 'Pagi', S: 'Siang', LS: 'Long Shift' };
+  const rows = [];
+  Object.keys(schedulesObj).forEach(div => {
+    const plan = schedulesObj[div];
+    if (!plan || typeof plan !== 'object') return;
+    ['P', 'S', 'LS'].forEach(code => {
+      const s = plan[code];
+      if (!s) return;
+      rows.push([
+        div,
+        code,
+        labelMap[code] || code,
+        s.masuk || '09:00',
+        s.keluar || '17:00',
+        s.toleransi !== undefined && s.toleransi !== '' ? Number(s.toleransi) : 15
+      ]);
+    });
+  });
+  if (rows.length > 0) {
+    if (sh.getLastRow() >= 2) {
+      sh.getRange(2, 1, sh.getLastRow() - 1, 6).clearContent();
+    }
+    sh.getRange(2, 1, rows.length, 6).setValues(rows);
+  }
 }
 
 function getSystemSetting_(key) {
