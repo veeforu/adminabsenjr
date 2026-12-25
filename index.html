@@ -708,7 +708,45 @@
       overflow: hidden;
     }
 
-    /* ── 7. ACCESSIBILITY & PRINT SAFETY ────────────────────────────────── */
+    
+/* ── 8. PAYROLL MOBILE-FIRST COMPACT UX ─────────────────────────────── */
+@media (max-width: 767px) {
+  #modal-payroll {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 50 !important;
+    height: 100dvh;
+    width: 100%;
+  }
+  .payroll-mobile-header {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .payroll-mobile-footer {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #modal-payroll #payrollMonthInput {
+    height: 30px;
+    line-height: 1;
+  }
+  #modal-payroll #payrollRunStatusSelect {
+    height: 30px;
+    line-height: 1;
+  }
+  #modal-payroll #btnBackupGDrive {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 7px;
+  }
+  #modal-payroll .pay-subtab-btn {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  #payrollListContainer > div {
+    gap: 8px;
+  }
+}
+
+/* ── 7. ACCESSIBILITY & PRINT SAFETY ────────────────────────────────── */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1344,39 +1382,42 @@
   <!-- ════════════════════════════════════════════════════════════════════════ -->
   <!-- MODAL: SISTEM PAYROLL & PENGGAJIAN KARYAWAN (COMPACT DESKTOP + MOBILE) -->
   <!-- ════════════════════════════════════════════════════════════════════════ -->
-  <div id="modal-payroll" class="hidden absolute inset-0 md:fixed md:inset-0 z-30 md:z-35 flex flex-col bg-[var(--background)] overflow-hidden">
-    <div class="fade-in flex-1 flex flex-col bg-[var(--background)] overflow-hidden">
-      <!-- Compact Single-Row Header (Mobile: Style Asli, Desktop: Bar Biru Ringkas) -->
-      <div class="bg-[var(--content)] text-[var(--foreground)] md:bg-[#0E4194] md:text-white border-b-2 border-[var(--border)] md:border-[#111111] flex-shrink-0">
-        <div class="max-w-7xl mx-auto w-full flex items-center justify-between gap-2 px-3.5 md:px-5 py-2 flex-wrap">
-          <div class="flex items-center gap-2 min-w-0 flex-wrap">
-            <h2 class="text-sm md:text-base font-extrabold truncate">💰 Penggajian & Payroll</h2>
-            <input type="month" id="payrollMonthInput" onchange="onPayrollMonthChange()" class="px-2 py-1 text-[11px] font-extrabold rounded-lg border-2 border-[var(--border)] md:border-[#111111] bg-[var(--card)] text-[var(--foreground)] cursor-pointer" />
-            <select id="payrollRunStatusSelect" onchange="changePayrollRunStatus(this.value)" class="px-2 py-1 text-[11px] font-extrabold rounded-lg border-2 border-[#111111] bg-[#FFD426] text-[#111111] cursor-pointer">
+  <div id="modal-payroll" class="hidden fixed inset-0 z-50 md:z-35 flex flex-col bg-[var(--background)] overflow-hidden">
+    <div class="fade-in flex-1 flex flex-col bg-[var(--background)] overflow-hidden min-h-0">
+      <!-- Compact Single-Row Header (Mobile: Fullscreen Bar Biru Ringkas, Desktop: Bar Biru Ringkas) -->
+      <div class="bg-[#0E4194] text-white border-b-2 border-[#111111] flex-shrink-0 payroll-mobile-header">
+        <div class="max-w-7xl mx-auto w-full flex items-center justify-between gap-1.5 md:gap-2 px-2.5 md:px-5 py-1.5 md:py-2 flex-nowrap">
+          <div class="flex items-center gap-1.5 md:gap-2 min-w-0 flex-1 flex-nowrap">
+            <button type="button" onclick="closeModal('payroll')" class="md:hidden w-8 h-8 rounded-lg bg-[#FFD426] text-[#111111] border-2 border-[#111111] flex items-center justify-center cursor-pointer flex-shrink-0 active:scale-95 transition-transform" title="Kembali" aria-label="Tutup Payroll">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 class="text-xs sm:text-sm md:text-base font-extrabold truncate flex-shrink-0"><span class="hidden md:inline">💰 Penggajian &amp; </span>Payroll</h2>
+            <input type="month" id="payrollMonthInput" onchange="onPayrollMonthChange()" class="ml-auto md:ml-0 px-1.5 md:px-2 py-1 text-[10px] md:text-[11px] font-extrabold rounded-lg border-2 border-[#111111] bg-[var(--card)] text-[var(--foreground)] cursor-pointer max-w-[116px] sm:max-w-none flex-shrink-0" />
+            <select id="payrollRunStatusSelect" onchange="changePayrollRunStatus(this.value)" class="px-1.5 md:px-2 py-1 text-[10px] md:text-[11px] font-extrabold rounded-lg border-2 border-[#111111] bg-[#FFD426] text-[#111111] cursor-pointer flex-shrink-0 max-w-[78px] sm:max-w-none">
               <option value="draft">📝 Draft</option>
               <option value="final">🔒 Final</option>
               <option value="dibayar">✅ Dibayar</option>
             </select>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="backupDatabaseToGDrive()" id="btnBackupGDrive" class="px-2.5 py-1 rounded-lg bg-[#0E4194] text-white md:bg-[#FBBF18] md:text-[#111111] border border-[#111111] text-[10px] md:text-[11px] font-extrabold cursor-pointer whitespace-nowrap hover:opacity-90">
-              ☁️ Backup GDrive
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" onclick="backupDatabaseToGDrive()" id="btnBackupGDrive" title="Backup DB ke GDrive" aria-label="Backup GDrive" class="px-2 md:px-2.5 py-1 h-8 md:h-auto rounded-lg bg-[#FBBF18] text-[#111111] border-2 md:border border-[#111111] text-[10px] md:text-[11px] font-extrabold cursor-pointer whitespace-nowrap hover:opacity-90 flex items-center justify-center">
+              <span>☁️</span><span class="hidden md:inline ml-1">Backup GDrive</span>
             </button>
-            <button onclick="closeModal('payroll')" class="w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] md:bg-white/15 md:hover:bg-white/25 md:border-white/30 md:text-white flex items-center justify-center cursor-pointer text-base font-bold flex-shrink-0" title="Tutup Payroll">&times;</button>
+            <button type="button" onclick="closeModal('payroll')" class="hidden md:flex w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-white items-center justify-center cursor-pointer text-base font-bold flex-shrink-0" title="Tutup Payroll">&times;</button>
           </div>
         </div>
       </div>
 
       <!-- Compact Sub-Tabs Row -->
       <div class="border-b-2 border-[var(--card-border)] bg-[var(--card)] flex-shrink-0">
-        <div class="max-w-7xl mx-auto w-full px-3 md:px-5 py-1.5 flex items-center justify-between gap-2 overflow-x-auto scrollbar-hide">
-          <div class="flex gap-1 bg-[var(--content)] p-0.5 rounded-xl border border-[var(--border)]">
-            <button type="button" data-paytab="hitung" onclick="switchPayrollSubTab('hitung')" class="pay-subtab-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]">📊 Hitung Gaji</button>
-            <button type="button" data-paytab="slip" onclick="switchPayrollSubTab('slip')" class="pay-subtab-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">🧾 Slip Gaji</button>
-            <button type="button" data-paytab="pinjaman" onclick="switchPayrollSubTab('pinjaman')" class="pay-subtab-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">💳 Kasbon</button>
-            <button type="button" data-paytab="bonus" onclick="switchPayrollSubTab('bonus')" class="pay-subtab-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">🎁 Bonus & THR</button>
-            <button type="button" data-paytab="laporan" onclick="switchPayrollSubTab('laporan')" class="pay-subtab-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">📑 Laporan & Pajak</button>
-            <button type="button" data-paytab="config" onclick="switchPayrollSubTab('config')" class="pay-subtab-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">⚙️ Konfigurasi</button>
+        <div class="max-w-7xl mx-auto w-full px-2.5 md:px-5 py-1 md:py-1.5 flex items-center justify-between gap-2 overflow-x-auto scrollbar-hide">
+          <div class="flex gap-1 bg-[var(--content)] p-0.5 rounded-xl border border-[var(--border)] flex-nowrap">
+            <button type="button" data-paytab="hitung" onclick="switchPayrollSubTab('hitung')" class="pay-subtab-btn px-2 md:px-2.5 py-1 rounded-lg text-[10.5px] md:text-[11px] font-extrabold cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]">📊 Hitung Gaji</button>
+            <button type="button" data-paytab="slip" onclick="switchPayrollSubTab('slip')" class="pay-subtab-btn px-2 md:px-2.5 py-1 rounded-lg text-[10.5px] md:text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">🧾 Slip Gaji</button>
+            <button type="button" data-paytab="pinjaman" onclick="switchPayrollSubTab('pinjaman')" class="pay-subtab-btn px-2 md:px-2.5 py-1 rounded-lg text-[10.5px] md:text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">💳 Kasbon</button>
+            <button type="button" data-paytab="bonus" onclick="switchPayrollSubTab('bonus')" class="pay-subtab-btn px-2 md:px-2.5 py-1 rounded-lg text-[10.5px] md:text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">🎁 Bonus &amp; THR</button>
+            <button type="button" data-paytab="laporan" onclick="switchPayrollSubTab('laporan')" class="pay-subtab-btn px-2 md:px-2.5 py-1 rounded-lg text-[10.5px] md:text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">📑 Laporan &amp; Pajak</button>
+            <button type="button" data-paytab="config" onclick="switchPayrollSubTab('config')" class="pay-subtab-btn px-2 md:px-2.5 py-1 rounded-lg text-[10.5px] md:text-[11px] font-extrabold cursor-pointer whitespace-nowrap text-[var(--muted-foreground)]">⚙️ Konfigurasi</button>
           </div>
           <div class="hidden md:flex items-center gap-2 text-[11px] font-mono font-bold">
             <span class="px-2 py-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">Gross: <strong id="payKpiGrossDesk">Rp 0</strong></span>
@@ -1389,37 +1430,38 @@
 
       <!-- TAB 1: HITUNG GAJI -->
       <div id="payrollPanel-hitung" class="payroll-tab-panel flex-1 flex flex-col overflow-hidden min-h-0">
-        <!-- Mobile-only compact KPI -->
-        <div class="md:hidden border-b-2 border-[var(--card-border)] bg-[var(--content)] flex-shrink-0 px-3 py-1.5 grid grid-cols-3 gap-1.5">
-          <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-            <span class="block text-[8px] font-bold uppercase text-[var(--muted-foreground)]">Gross</span>
-            <span id="payKpiGross" class="text-[11px] font-mono font-black truncate block">Rp 0</span>
+        <!-- Mobile-only ultra-compact KPI -->
+        <div class="md:hidden border-b border-[var(--card-border)] bg-[var(--content)] flex-shrink-0 px-2.5 py-1 grid grid-cols-3 gap-1">
+          <div class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] leading-tight">
+            <span class="block text-[7.5px] font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">Gross</span>
+            <span id="payKpiGross" class="text-[10px] font-mono font-black tabular-nums truncate block">Rp 0</span>
           </div>
-          <div class="p-1.5 rounded-lg bg-[#FEE2E2] border border-[#111111] text-[#991B1B]">
-            <span class="block text-[8px] font-bold uppercase opacity-80">Potongan</span>
-            <span id="payKpiDeduct" class="text-[11px] font-mono font-black truncate block">Rp 0</span>
+          <div class="px-1.5 py-1 rounded-lg bg-[#FEE2E2] border border-[#111111] text-[#991B1B] leading-tight">
+            <span class="block text-[7.5px] font-extrabold uppercase tracking-wide opacity-80">Potongan</span>
+            <span id="payKpiDeduct" class="text-[10px] font-mono font-black tabular-nums truncate block">Rp 0</span>
           </div>
-          <div class="p-1.5 rounded-lg bg-[#B9D256]/40 border border-[var(--border)]">
-            <span class="block text-[8px] font-bold uppercase text-[var(--muted-foreground)]">Net (THP)</span>
-            <span id="payKpiTotal" class="text-[11px] font-mono font-black text-[var(--success)] truncate block">Rp 0</span>
+          <div class="px-1.5 py-1 rounded-lg bg-[#B9D256]/40 border border-[var(--border)] leading-tight">
+            <span class="block text-[7.5px] font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">Net (THP)</span>
+            <span id="payKpiTotal" class="text-[10px] font-mono font-black tabular-nums text-[var(--success)] truncate block">Rp 0</span>
           </div>
         </div>
 
+        <!-- Single-Row Filter + Search + Sync Bar -->
         <div class="border-b-2 border-[var(--card-border)] bg-[var(--card)] flex-shrink-0">
-          <div class="max-w-7xl mx-auto w-full px-3 md:px-5 py-1.5 flex items-center gap-2 flex-wrap">
-            <select id="payrollDivFilter" onchange="renderPayrollSummary()" class="px-2.5 py-1 text-[11px] font-bold rounded-xl border-2 border-[var(--border)] bg-[var(--content)] cursor-pointer">
+          <div class="max-w-7xl mx-auto w-full px-2.5 md:px-5 py-1.5 flex items-center gap-1.5 md:gap-2 flex-nowrap">
+            <select id="payrollDivFilter" onchange="renderPayrollSummary()" class="px-1.5 md:px-2.5 py-1 text-[10.5px] md:text-[11px] font-bold rounded-xl border-2 border-[var(--border)] bg-[var(--content)] cursor-pointer max-w-[100px] sm:max-w-[140px] md:max-w-none flex-shrink-0 truncate">
               <option value="">Semua Divisi</option>
             </select>
-            <input id="payrollSearchInput" type="text" placeholder="Cari nama atau NIK karyawan..." oninput="renderPayrollSummary()" class="flex-1 min-w-[140px] max-w-xs px-2.5 py-1 text-[11px] font-semibold rounded-xl border-2 border-[var(--border)] bg-[var(--content)]" />
-            <div class="flex items-center gap-1.5 ml-auto">
-              <button type="button" onclick="pullAttendanceSummaryForPayroll()" id="btnPullPayrollAtt" class="px-2.5 py-1 rounded-xl bg-[#0E4194] text-white text-[10px] md:text-[11px] font-extrabold jr-btn cursor-pointer whitespace-nowrap">
-                🔄 Tarik Absensi Sheets
+            <input id="payrollSearchInput" type="text" placeholder="Cari nama/NIK..." oninput="renderPayrollSummary()" class="flex-1 min-w-0 md:max-w-xs px-2 md:px-2.5 py-1 text-[10.5px] md:text-[11px] font-semibold rounded-xl border-2 border-[var(--border)] bg-[var(--content)]" />
+            <div class="flex items-center gap-1 flex-shrink-0 ml-auto">
+              <button type="button" onclick="pullAttendanceSummaryForPayroll()" id="btnPullPayrollAtt" title="Tarik Absensi dari Sheets" class="px-2 md:px-2.5 py-1 rounded-xl bg-[#0E4194] text-white text-[10px] md:text-[11px] font-extrabold jr-btn cursor-pointer whitespace-nowrap flex items-center gap-1">
+                <span>🔄</span><span class="hidden sm:inline">Tarik Absensi Sheets</span><span class="sm:hidden">Sync</span>
               </button>
             </div>
           </div>
         </div>
 
-        <div id="payrollListContainer" class="flex-1 overflow-y-auto p-3 md:px-5 md:py-3 min-h-0"></div>
+        <div id="payrollListContainer" class="flex-1 overflow-y-auto p-2.5 md:px-5 md:py-3 min-h-0"></div>
       </div>
 
       <!-- TAB 2: SLIP GAJI -->
@@ -1551,13 +1593,13 @@
       </div>
 
       <!-- Compact Footer Simpan -->
-      <div class="border-t-2 border-[var(--border)] bg-[var(--card)] flex-shrink-0">
-        <div class="max-w-7xl mx-auto w-full px-3 md:px-5 py-2 flex gap-2 justify-end">
-          <button type="button" onclick="recalculateAllPayroll()" class="px-3.5 py-2 text-xs font-extrabold rounded-xl bg-[#FFD426] text-[#111111] jr-btn cursor-pointer">
-            ⚡ Hitung Ulang
+      <div class="border-t-2 border-[var(--border)] bg-[var(--card)] flex-shrink-0 payroll-mobile-footer">
+        <div class="max-w-7xl mx-auto w-full px-2.5 md:px-5 py-1.5 md:py-2 flex gap-1.5 md:gap-2 justify-end">
+          <button type="button" onclick="recalculateAllPayroll()" class="px-3 md:px-3.5 py-2 text-[11px] md:text-xs font-extrabold rounded-xl bg-[#FFD426] text-[#111111] jr-btn cursor-pointer whitespace-nowrap">
+            ⚡ Hitung<span class="hidden sm:inline"> Ulang</span>
           </button>
-          <button type="button" onclick="savePayrollToSheets(false)" class="flex-1 md:flex-none md:px-5 py-2 text-xs font-extrabold rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] jr-btn cursor-pointer">
-            💾 Simpan Payroll & Sync Sheets
+          <button type="button" onclick="savePayrollToSheets(false)" class="flex-1 md:flex-none md:px-5 py-2 text-[11px] md:text-xs font-extrabold rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] jr-btn cursor-pointer whitespace-nowrap truncate">
+            💾 Simpan<span class="hidden sm:inline"> Payroll</span> &amp; Sync<span class="hidden sm:inline"> Sheets</span>
           </button>
         </div>
       </div>
@@ -7040,7 +7082,7 @@ async function pullAttendanceSummaryForPayroll() {
   const cfg = getConfig();
   const mKey = activePayrollMonthKey || getTodayMonthKey();
   const btn = document.getElementById('btnPullPayrollAtt');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Menarik...'; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span><span class="hidden sm:inline">Menarik...</span><span class="sm:hidden">...</span>'; }
 
   try {
     if (!cfg.webAppUrl) throw new Error('URL Apps Script belum dikonfigurasi');
@@ -7069,7 +7111,7 @@ async function pullAttendanceSummaryForPayroll() {
   } catch (err) {
     showToast('Gagal tarik absensi: ' + err.message, 'error');
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '🔄 Tarik Absensi'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = '<span>🔄</span><span class="hidden sm:inline">Tarik Absensi Sheets</span><span class="sm:hidden">Sync</span>'; }
   }
 }
 
@@ -7107,7 +7149,7 @@ async function savePayrollToSheets(silent = false) {
 
 async function backupDatabaseToGDrive() {
   const btn = document.getElementById('btnBackupGDrive');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Membackup...'; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span><span class="hidden md:inline ml-1">Membackup...</span>'; }
   const cfg = getConfig();
   try {
     await savePayrollToSheets(true);
@@ -7125,7 +7167,7 @@ async function backupDatabaseToGDrive() {
   } catch (e) {
     showToast('Gagal terhubung ke Apps Script untuk backup GDrive', 'error');
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '☁️ Backup DB ke GDrive'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = '<span>☁️</span><span class="hidden md:inline ml-1">Backup GDrive</span>'; }
   }
 }
 
