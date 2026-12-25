@@ -746,6 +746,261 @@
   }
 }
 
+
+/* ── SLIP GAJI RESMI (STYLE PDF JIWA RAGA KITCHENETTE) ─────────────── */
+.jr-payslip-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.jr-payslip-sheet {
+  background: #ffffff;
+  color: #111111;
+  font-family: 'Times New Roman', Times, Georgia, serif;
+  padding: 22px 24px 26px;
+  border: 1.5px solid #d6cbb5;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+  min-width: 600px;
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.jr-slip-kop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 96px;
+  margin-bottom: 8px;
+  padding-right: 40px;
+}
+.jr-slip-logo {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+.jr-slip-company {
+  text-align: center;
+  line-height: 1.35;
+}
+.jr-slip-company h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #4E160E;
+}
+.jr-slip-company p {
+  margin: 1px 0 0;
+  font-size: 11px;
+  color: #2b2b2b;
+}
+.jr-slip-title {
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #4E160E;
+  letter-spacing: 0.6px;
+  margin: 10px 0 14px;
+}
+.jr-slip-meta {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-bottom: 14px;
+}
+.jr-slip-meta td {
+  padding: 2.5px 6px;
+  vertical-align: top;
+  color: #111111;
+}
+.jr-slip-meta td.jr-lbl {
+  font-weight: 700;
+  color: #4E160E;
+  width: 18%;
+  white-space: nowrap;
+}
+.jr-slip-meta td.jr-val {
+  width: 32%;
+}
+.jr-slip-meta td.jr-name-hi {
+  background: #F6EE9A;
+  font-weight: 700;
+  color: #4E160E;
+  border-bottom: 1px solid #4E160E;
+}
+.jr-slip-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.jr-slip-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.jr-slip-table th.jr-sec-hdr {
+  background: #4E160E;
+  color: #ffffff;
+  text-align: left;
+  padding: 3.5px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.jr-slip-table tr.jr-sub-hdr td {
+  background: #F6EE9A;
+  color: #4E160E;
+  font-weight: 700;
+  text-align: center;
+  padding: 3px 7px;
+  border-bottom: 1px solid #4E160E;
+}
+.jr-slip-table tr.jr-item-row td {
+  padding: 3px 7px;
+  height: 19px;
+  border-bottom: 1px dotted #d5cab8;
+  color: #111111;
+}
+.jr-slip-table tr.jr-item-row td.jr-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.jr-slip-table tr.jr-total-row td {
+  background: #F6EE9A;
+  color: #111111;
+  font-weight: 700;
+  padding: 4px 7px;
+  border-top: 1.5px solid #4E160E;
+  border-bottom: 1.5px solid #4E160E;
+}
+.jr-slip-table tr.jr-total-row td.jr-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.jr-slip-net {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-bottom: 12px;
+  border: 1px solid #4E160E;
+}
+.jr-slip-net td.jr-net-lbl {
+  background: #4E160E;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 4px 8px;
+  width: 26%;
+  border-bottom: 1px solid #F6EE9A;
+}
+.jr-slip-net tr:last-child td.jr-net-lbl {
+  border-bottom: none;
+}
+.jr-slip-net td.jr-net-val {
+  background: #F6EE9A;
+  color: #111111;
+  font-weight: 700;
+  text-align: center;
+  padding: 4px 10px;
+  border-bottom: 1px solid #4E160E;
+}
+.jr-slip-net tr:last-child td.jr-net-val {
+  border-bottom: none;
+}
+.jr-slip-notes {
+  width: 100%;
+  border-collapse: collapse;
+  background: #F6EE9A;
+  border: 1px solid #4E160E;
+  font-size: 10.5px;
+  margin-bottom: 24px;
+}
+.jr-slip-notes td {
+  padding: 6px 8px;
+  vertical-align: top;
+  color: #111111;
+  line-height: 1.4;
+}
+.jr-slip-notes td.jr-notes-lbl {
+  width: 24%;
+  font-weight: 700;
+  color: #4E160E;
+}
+.jr-slip-sign-wrap {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 14px;
+}
+.jr-slip-sign {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #111111;
+  min-width: 185px;
+}
+.jr-slip-sign-space {
+  height: 54px;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  #modal-payslip,
+  #modal-payslip .jr-payslip-sheet,
+  #modal-payslip .jr-payslip-sheet * {
+    visibility: visible !important;
+  }
+  #modal-payslip {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+    background: #ffffff !important;
+    z-index: 99999 !important;
+  }
+  #modal-payslip .modal-backdrop,
+  #modal-payslip .no-print {
+    display: none !important;
+  }
+  #modal-payslip .modal-slide {
+    position: static !important;
+    transform: none !important;
+    max-width: none !important;
+    max-height: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+  #modal-payslip #payslipContent {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .jr-payslip-scroll {
+    overflow: visible !important;
+  }
+  .jr-payslip-sheet {
+    min-width: 0 !important;
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
 /* ── 7. ACCESSIBILITY & PRINT SAFETY ────────────────────────────────── */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1264,6 +1519,10 @@
             <label class="block text-xs font-bold mb-1.5 text-[var(--muted-foreground)]">Nama Karyawan *</label>
             <input id="f-nama" type="text" placeholder="Nama lengkap..." class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl border-2 border-[var(--border)] bg-[var(--content)]" />
           </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5 text-[var(--muted-foreground)]">Jabatan / Posisi</label>
+            <input id="f-posisi" type="text" placeholder="Contoh: Cook Helper, Barista, Kasir..." class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl border-2 border-[var(--border)] bg-[var(--content)]" />
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold mb-1.5 text-[var(--muted-foreground)]">Jadwal Default</label>
@@ -1280,9 +1539,19 @@
               <input id="f-pin" type="text" value="123456" placeholder="123456" class="w-full px-3.5 py-2.5 text-sm font-mono font-bold rounded-xl border-2 border-[var(--border)] bg-[var(--content)]" />
             </div>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1.5 text-[var(--muted-foreground)]">No WhatsApp</label>
+              <input id="f-nohp" type="tel" placeholder="08123456789" class="w-full px-3.5 py-2.5 text-sm font-mono font-bold rounded-xl border-2 border-[var(--border)] bg-[var(--content)]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1.5 text-[var(--muted-foreground)]">Email</label>
+              <input id="f-email" type="email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl border-2 border-[var(--border)] bg-[var(--content)]" />
+            </div>
+          </div>
           <div>
-            <label class="block text-xs font-bold mb-1.5 text-[var(--muted-foreground)]">No WhatsApp</label>
-            <input id="f-nohp" type="tel" placeholder="08123456789" class="w-full px-3.5 py-2.5 text-sm font-mono font-bold rounded-xl border-2 border-[var(--border)] bg-[var(--content)]" />
+            <label class="block text-xs font-bold mb-1.5 text-[var(--muted-foreground)]">Alamat</label>
+            <textarea id="f-alamat" rows="2" placeholder="Alamat lengkap karyawan..." class="w-full px-3.5 py-2 text-sm font-semibold rounded-xl border-2 border-[var(--border)] bg-[var(--content)] resize-none"></textarea>
           </div>
           <div class="p-3.5 rounded-2xl bg-[var(--content)] border-2 border-[var(--border)] space-y-2">
             <div class="flex items-center justify-between">
@@ -1933,7 +2202,7 @@
   <!-- ════════════════════════════════════════════════════════════════════════ -->
   <div id="modal-payslip" class="fixed inset-0 z-[65] hidden">
     <div class="modal-backdrop absolute inset-0 bg-black/75" onclick="closeModal('payslip')"></div>
-    <div class="modal-slide absolute bottom-0 left-0 right-0 max-h-[94vh] md:bottom-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-xl md:rounded-3xl md:border-[3px] md:shadow-[6px_6px_0_var(--ink-shadow)] md:max-h-[90vh] bg-[var(--background)] border-t-[3px] border-[#111111] rounded-t-3xl flex flex-col overflow-hidden safe-bottom">
+    <div class="modal-slide absolute bottom-0 left-0 right-0 max-h-[94vh] md:bottom-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-3xl md:rounded-3xl md:border-[3px] md:shadow-[6px_6px_0_var(--ink-shadow)] md:max-h-[92vh] bg-[var(--background)] border-t-[3px] border-[#111111] rounded-t-3xl flex flex-col overflow-hidden safe-bottom">
       <div class="no-print flex items-center justify-between px-5 py-3.5 border-b-2 border-[var(--card-border)] bg-[var(--card)]">
         <h2 class="text-base font-bold">🧾 Slip Gaji Karyawan</h2>
         <button onclick="closeModal('payslip')" class="w-8 h-8 rounded-lg hover:bg-[var(--content)] flex items-center justify-center cursor-pointer text-[var(--muted-foreground)] font-bold text-lg">&times;</button>
@@ -2907,6 +3176,8 @@ async function syncNowWithSheets(isKiosk = false) {
               nama: String(remoteEmp.nama || '').trim(),
               jabatan: divName,
               posisi: String(remoteEmp.posisi || prevEmp.posisi || '').trim(),
+              alamat: String(remoteEmp.alamat || prevEmp.alamat || '').trim(),
+              email: String(remoteEmp.email || prevEmp.email || '').trim(),
               shift: normalizeShiftCode(remoteEmp.shift || 'P'),
               pin: String(remoteEmp.pin || '123456').trim(),
               noHp: String(remoteEmp.noHp || '').trim(),
@@ -4271,7 +4542,10 @@ function openAddEmployeeModal() {
   document.getElementById('f-jabatan').value = 'Kitchen';
   document.getElementById('f-shift').value = 'P';
   document.getElementById('f-pin').value = '123456';
+  document.getElementById('f-posisi').value = '';
   document.getElementById('f-nohp').value = '';
+  document.getElementById('f-email').value = '';
+  document.getElementById('f-alamat').value = '';
   autoFillShiftSchedule();
   autoFillPayrollDefaultsInForm();
   openModal('add');
@@ -4286,7 +4560,10 @@ function editEmployee(idx) {
   document.getElementById('f-jabatan').value = DIVISIONS.includes(divName) ? divName : 'Kitchen';
   document.getElementById('f-shift').value = normalizeShiftCode(e.shift || 'P');
   document.getElementById('f-pin').value = e.pin || '123456';
+  document.getElementById('f-posisi').value = e.posisi || '';
   document.getElementById('f-nohp').value = e.noHp || '';
+  document.getElementById('f-email').value = e.email || '';
+  document.getElementById('f-alamat').value = e.alamat || '';
   document.getElementById('f-jadwalMasuk').value = e.jadwalMasuk !== '-' ? e.jadwalMasuk : '08:00';
   document.getElementById('f-jadwalKeluar').value = e.jadwalKeluar !== '-' ? e.jadwalKeluar : '16:00';
   const defRate = getDivisionPayrollDefault(divName);
@@ -4307,7 +4584,10 @@ async function saveEmployee() {
   const jabatan = document.getElementById('f-jabatan').value.trim();
   const shift = normalizeShiftCode(document.getElementById('f-shift').value);
   const pin = document.getElementById('f-pin').value.trim() || '123456';
+  const posisi = (document.getElementById('f-posisi')?.value || '').trim();
   const noHp = document.getElementById('f-nohp').value.trim();
+  const email = (document.getElementById('f-email')?.value || '').trim();
+  const alamat = (document.getElementById('f-alamat')?.value || '').trim();
   const jadwalMasuk = document.getElementById('f-jadwalMasuk').value || '-';
   const jadwalKeluar = document.getElementById('f-jadwalKeluar').value || '-';
 
@@ -4332,7 +4612,7 @@ async function saveEmployee() {
 
   const emp = {
     no: ei >= 0 ? existing.no : employees.length + 1,
-    nik, nama, jabatan, shift, pin, noHp,
+    nik, nama, jabatan, posisi, shift, pin, noHp, email, alamat,
     jadwalMasuk, jadwalKeluar,
     gajiPokok: numOr('f-gajiPokok', defRate.gajiPokok),
     tunjangan: numOr('f-tunjangan', defRate.tunjangan),
@@ -5159,27 +5439,18 @@ function ensureSetup_(forceRebuild) {
     'No', 'NIK', 'Nama Karyawan', 'Divisi', 'Jabatan', 'Shift Default',
     'PIN', 'No WhatsApp', 'JadwalMasuk', 'JadwalKeluar',
     'GajiPokok', 'Tunjangan', 'UangMakan', 'TarifLembur',
-    'PotTelat', 'PotAbsen', 'BPJS'
+    'PotTelat', 'PotAbsen', 'BPJS', 'Alamat', 'Email'
   ]];
   if (!shM) {
     shM = ss.insertSheet(SHEET_MASTER);
-    shM.getRange('A1:Q1').setValues(MASTER_HEADERS)
+    shM.getRange('A1:S1').setValues(MASTER_HEADERS)
       .setFontWeight('bold').setBackground('#0E4194').setFontColor('#FFFFFF');
     shM.setFrozenRows(1);
   } else {
-    // Pastikan header A1:Q1 sesuai susunan data sebenarnya di Master_Karyawan
-    // tanpa menggeser atau menghapus nominal gaji pada baris 2 ke bawah.
-    shM.getRange('A1:Q1').setValues(MASTER_HEADERS)
+    // Pastikan header A1:S1 sesuai susunan data di Master_Karyawan
+    // (kolom R = Alamat, S = Email) tanpa menggeser nominal gaji A-Q.
+    shM.getRange('A1:S1').setValues(MASTER_HEADERS)
       .setFontWeight('bold').setBackground('#0E4194').setFontColor('#FFFFFF');
-    // Bersihkan header duplikat 'BPJS' di kolom R1:S1 (jika R2:S kosong isinya)
-    if (typeof shM.getMaxColumns === 'function' && shM.getMaxColumns() >= 19) {
-      const lastR = Math.max(shM.getLastRow(), 2);
-      const extraData = lastR >= 2 ? shM.getRange(2, 18, lastR - 1, 2).getValues() : [];
-      const hasExtraData = extraData.some(row => row.some(v => v !== '' && v !== null && v !== undefined));
-      if (!hasExtraData) {
-        shM.getRange('R1:S1').clearContent();
-      }
-    }
   }
 
   // Pastikan Jam_Divisi & Master_Shift sesuai default aktif (tidak menimpa jika sudah ada)
@@ -5296,11 +5567,11 @@ function ensureDivisionScheduleSheet_(ss, divName, forceRebuild) {
     try {
       const cfRange = sh.getRange(ROSTER_START_ROW, 5, ROSTER_MAX_ROWS, 31);
       const rules = [
-        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('P').setBackground('#DBEAFE').setFontColor('#0E4194').setRanges([cfRange]).build(),
-        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('S').setBackground('#FFD426').setFontColor('#111111').setRanges([cfRange]).build(),
-        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('LS').setBackground('#EDE9FE').setFontColor('#5B21B6').setRanges([cfRange]).build(),
-        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('OFF').setBackground('#E2E8F0').setFontColor('#334155').setRanges([cfRange]).build(),
-        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('CUTI').setBackground('#FEE2E2').setFontColor('#991B1B').setRanges([cfRange]).build()
+        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('P').setBackground('#CFE2FF').setFontColor('#0E4194').setRanges([cfRange]).build(),
+        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('S').setBackground('#FEF08A').setFontColor('#713F12').setRanges([cfRange]).build(),
+        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('OFF').setBackground('#DC2626').setFontColor('#FFFFFF').setBold(true).setRanges([cfRange]).build(),
+        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('LS').setBackground('#F5D0FE').setFontColor('#86198F').setRanges([cfRange]).build(),
+        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('CUTI').setBackground('#FBCFE8').setFontColor('#9D174D').setRanges([cfRange]).build()
       ];
       sh.setConditionalFormatRules(rules);
     } catch (e) {}
@@ -5402,8 +5673,8 @@ function applyDivisionSheetFormulas_(sh, divName) {
   const a8Comma = '=ARRAYFORMULA(IF(B' + ROSTER_START_ROW + ':B' + endRow + '="","",TEXT(TODAY(),"yyyy-mm")))';
   const sep = setFormulaWithFallback_(sh.getRange(ROSTER_START_ROW, 1), a8Semi, a8Comma);
 
-  const b8Semi = '=IFERROR(QUERY(Master_Karyawan!$A$2:$Q;"' + queryClause + '";0);"")';
-  const b8Comma = '=IFERROR(QUERY(Master_Karyawan!$A$2:$Q,"' + queryClause + '",0),"")';
+  const b8Semi = '=IFERROR(QUERY(Master_Karyawan!$A$2:$S;"' + queryClause + '";0);"")';
+  const b8Comma = '=IFERROR(QUERY(Master_Karyawan!$A$2:$S,"' + queryClause + '",0),"")';
   sh.getRange(ROSTER_START_ROW, 2).setFormula(sep === ',' ? b8Comma : b8Semi);
 
   const recapFormulas = [];
@@ -5703,7 +5974,7 @@ function readEmployees_() {
   const ss = getSS_();
   const shM = ss.getSheetByName(SHEET_MASTER);
   if (!shM || shM.getLastRow() < 2) return [];
-  const numCols = Math.max(shM.getLastColumn(), 17);
+  const numCols = Math.max(shM.getLastColumn(), 19);
   const rows = shM.getRange(1, 1, shM.getLastRow(), numCols).getValues();
   const list = [];
   for (let i = 1; i < rows.length; i++) {
@@ -5726,7 +5997,9 @@ function readEmployees_() {
       tarifLembur: r[13] !== '' && r[13] !== undefined ? Number(r[13]) : undefined,  // Kolom N: TarifLembur
       potTelat: r[14] !== '' && r[14] !== undefined ? Number(r[14]) : undefined,     // Kolom O: PotTelat
       potAbsen: r[15] !== '' && r[15] !== undefined ? Number(r[15]) : undefined,     // Kolom P: PotAbsen
-      bpjs: r[16] !== '' && r[16] !== undefined ? Number(r[16]) : undefined          // Kolom Q: BPJS
+      bpjs: r[16] !== '' && r[16] !== undefined ? Number(r[16]) : undefined,         // Kolom Q: BPJS
+      alamat: String(r[17] || '').trim(),                                           // Kolom R: Alamat
+      email: String(r[18] || '').trim()                                             // Kolom S: Email
     });
   }
   return list;
@@ -5805,13 +6078,15 @@ function upsertEmployee_(emp, oldNik) {
     Number(emp.tarifLembur || 0),    // Kolom N: TarifLembur
     Number(emp.potTelat || 0),       // Kolom O: PotTelat
     Number(emp.potAbsen || 0),       // Kolom P: PotAbsen
-    Number(emp.bpjs || 0)            // Kolom Q: BPJS
+    Number(emp.bpjs || 0),           // Kolom Q: BPJS
+    emp.alamat || '',                // Kolom R: Alamat
+    emp.email || ''                  // Kolom S: Email
   ];
   let updated = false;
   for (let i = 1; i < rows.length; i++) {
     const rowNik = String(rows[i][1]).toUpperCase().trim();
     if (rowNik === nikUp || (oldNikUp && rowNik === oldNikUp)) {
-      sh.getRange(i + 1, 1, 1, 17).setValues([rowData]);
+      sh.getRange(i + 1, 1, 1, 19).setValues([rowData]);
       updated = true;
       break;
     }
@@ -6218,8 +6493,8 @@ function ensurePayrollFormulas_(ss) {
   const sep = setFormulaWithFallback_(sh.getRange('A2'), a2Semi, a2Comma);
 
   const qClause = "SELECT B, C, D WHERE B IS NOT NULL LABEL B '', C '', D ''";
-  const b2Semi = '=IFERROR(QUERY(Master_Karyawan!$A$2:$Q;"' + qClause + '";0);"")';
-  const b2Comma = '=IFERROR(QUERY(Master_Karyawan!$A$2:$Q,"' + qClause + '",0),"")';
+  const b2Semi = '=IFERROR(QUERY(Master_Karyawan!$A$2:$S;"' + qClause + '";0);"")';
+  const b2Comma = '=IFERROR(QUERY(Master_Karyawan!$A$2:$S,"' + qClause + '",0),"")';
   sh.getRange('B2').setFormula(sep === ',' ? b2Comma : b2Semi);
 
   const eToG = [];
@@ -7253,65 +7528,245 @@ function togglePayrollPaidStatus(nik) {
   showToast(`${item.nama}: ${item.statusBayar}`, item.statusBayar === 'Sudah Dibayar' ? 'success' : 'info');
 }
 
+function formatRpSlip(val) {
+  const num = Math.round(Number(val) || 0);
+  return 'Rp ' + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function numberToTerbilang(n) {
+  const num = Math.floor(Math.abs(Number(n) || 0));
+  if (num === 0) return 'Nol Rupiah';
+  const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+  function sebut(x) {
+    if (x < 12) return satuan[x];
+    if (x < 20) return sebut(x - 10) + ' Belas';
+    if (x < 100) return sebut(Math.floor(x / 10)) + ' Puluh' + (x % 10 ? ' ' + sebut(x % 10) : '');
+    if (x < 200) return 'Seratus' + (x - 100 ? ' ' + sebut(x - 100) : '');
+    if (x < 1000) return sebut(Math.floor(x / 100)) + ' Ratus' + (x % 100 ? ' ' + sebut(x % 100) : '');
+    if (x < 2000) return 'Seribu' + (x - 1000 ? ' ' + sebut(x - 1000) : '');
+    if (x < 1000000) return sebut(Math.floor(x / 1000)) + ' Ribu' + (x % 1000 ? ' ' + sebut(x % 1000) : '');
+    if (x < 1000000000) return sebut(Math.floor(x / 1000000)) + ' Juta' + (x % 1000000 ? ' ' + sebut(x % 1000000) : '');
+    if (x < 1000000000000) return sebut(Math.floor(x / 1000000000)) + ' Miliar' + (x % 1000000000 ? ' ' + sebut(x % 1000000000) : '');
+    return sebut(Math.floor(x / 1000000000000)) + ' Triliun' + (x % 1000000000000 ? ' ' + sebut(x % 1000000000000) : '');
+  }
+  const prefix = (Number(n) || 0) < 0 ? 'Minus ' : '';
+  return prefix + sebut(num).replace(/\s+/g, ' ').trim() + ' Rupiah';
+}
+
+function getEmbeddedLogoFallbackSrc() {
+  const img = document.querySelector('img[src^="data:image/png;base64,"]');
+  return img ? img.src : '';
+}
+
+function getPayslipLogoSrc() {
+  return 'https://lh3.googleusercontent.com/d/1wsmIxvMHqUm0g2G89f9kPeP48Eo8-C7y';
+}
+
+function formatSlipDateIndonesian(dateObj) {
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return `${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+}
+
+function getPeriodMonthNameOnly(monthKey) {
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const parts = String(monthKey || '').split('-');
+  if (parts.length === 2) {
+    const mIdx = parseInt(parts[1], 10) - 1;
+    if (mIdx >= 0 && mIdx < 12) return months[mIdx];
+  }
+  return formatMonthKeyIndonesian(monthKey);
+}
+
 function openPayslipModal(nik, monthKey, isEmployeeView = false) {
   const mKey = monthKey || getTodayMonthKey();
   const emp = employees.find(e => e.nik.toUpperCase() === nik.toUpperCase());
   if (!emp) return;
   const item = ensurePayrollMonthEntry(mKey, emp);
   const periodLabel = formatMonthKeyIndonesian(mKey);
-  const isPaid = item.statusBayar === 'Sudah Dibayar';
+  const periodMonthOnly = getPeriodMonthNameOnly(mKey);
+  const logoSrc = getPayslipLogoSrc();
+  const signDateStr = formatSlipDateIndonesian(new Date());
+
+  // Identitas karyawan (ambil field yg tersedia, fallback '-' jika belum diisi)
+  const empStatus = emp.status || emp.statusKaryawan || 'Aktif';
+  const empPhone = emp.noHp || emp.noTelepon || emp.telepon || emp.phone || '-';
+  const empAlamat = emp.alamat || '-';
+  const empEmail = emp.email || '-';
+  const empDivisi = item.divisi || emp.divisi || '-';
+  const empJabatan = emp.posisi || emp.jabatan || empDivisi || '-';
+
+  // Baris PENGHASILAN
+  const earnings = [];
+  earnings.push({ label: 'Gaji Pokok', value: Number(item.gajiPokok) || 0 });
+  if (Number(item.tunjangan) > 0) earnings.push({ label: 'Tunjangan Jabatan', value: Number(item.tunjangan) });
+  if (Number(item.totalUangMakan) > 0) earnings.push({ label: `Uang Makan (${item.hadir || 0}h)`, value: Number(item.totalUangMakan) });
+  if (Number(item.totalLembur) > 0) earnings.push({ label: 'Gaji Lembur', value: Number(item.totalLembur) });
+  if (Number(item.bonus) > 0) earnings.push({ label: 'Bonus / THR', value: Number(item.bonus) });
+
+  // Baris POTONGAN
+  const deductions = [];
+  if (Number(item.kasbon) > 0) deductions.push({ label: 'Potongan Pinjaman', value: Number(item.kasbon) });
+  if (Number(item.totalPotTelat) > 0) deductions.push({ label: 'Potongan Keterlambatan', value: Number(item.totalPotTelat) });
+  if (Number(item.totalPotAbsen) > 0) deductions.push({ label: `Potongan Alpha (${item.alpha || 0}h)`, value: Number(item.totalPotAbsen) });
+  if (Number(item.bpjs) > 0) deductions.push({ label: 'BPJS / Potongan Tetap', value: Number(item.bpjs) });
+  if (Number(item.pph21) > 0) deductions.push({ label: 'PPh 21', value: Number(item.pph21) });
+  if (Number(item.potonganLainnya) > 0) deductions.push({ label: 'Potongan Lainnya', value: Number(item.potonganLainnya) });
+
+  // Samakan tinggi baris agar rapi seperti format PDF (minimal 8 baris)
+  const rowCount = Math.max(8, earnings.length, deductions.length);
+  const renderRows = (list) => {
+    let html = '';
+    for (let i = 0; i < rowCount; i++) {
+      if (i < list.length) {
+        html += `<tr class="jr-item-row"><td>${escapeHtml(list[i].label)}</td><td class="jr-num">${formatRpSlip(list[i].value)}</td></tr>`;
+      } else {
+        html += `<tr class="jr-item-row"><td>&nbsp;</td><td class="jr-num">&nbsp;</td></tr>`;
+      }
+    }
+    return html;
+  };
+
+  // Susun Keterangan otomatis dari data pinjaman, keterlambatan, alpha, bonus & catatan manual
+  const noteBlocks = [];
+  const activeLoans = (typeof payrollLoans !== 'undefined' && Array.isArray(payrollLoans))
+    ? payrollLoans.filter(l => String(l.nik || '').toUpperCase() === nik.toUpperCase() && Number(l.sisa) > 0)
+    : [];
+  if (Number(item.kasbon) > 0) {
+    if (activeLoans.length > 0) {
+      const loanLines = activeLoans.map(l => {
+        const total = formatRpSlip(l.principal || 0).replace('Rp ', 'Rp.');
+        const cicil = formatRpSlip(l.installment || item.kasbon);
+        const sisa = formatRpSlip(l.sisa || 0);
+        return `- Pinjaman ${total} angsuran ${l.tenor || '-'}x = ${cicil} (Sisa: ${sisa})`;
+      });
+      noteBlocks.push(`<div><strong>Potongan Pinjaman :</strong><br>${loanLines.map(t => escapeHtml(t)).join('<br>')}</div>`);
+    } else {
+      noteBlocks.push(`<div><strong>Potongan Pinjaman :</strong><br>- Cicilan Pinjaman/Kasbon = ${formatRpSlip(item.kasbon)}</div>`);
+    }
+  }
+  if (Number(item.telat) > 0 || Number(item.totalPotTelat) > 0) {
+    noteBlocks.push(`<div><strong>Potongan Keterlambatan :</strong><br>- Terlambat ${item.telat || 0}x pada periode ${escapeHtml(periodLabel)} (${formatRpSlip(item.totalPotTelat || 0)})</div>`);
+  }
+  if (Number(item.alpha) > 0 || Number(item.totalPotAbsen) > 0) {
+    noteBlocks.push(`<div><strong>Potongan Alpha / Tidak Hadir :</strong><br>- Tidak hadir ${item.alpha || 0} hari (${formatRpSlip(item.totalPotAbsen || 0)})</div>`);
+  }
+  if (Number(item.bonus) > 0) {
+    noteBlocks.push(`<div><strong>Bonus / THR :</strong><br>- Tambahan Bonus / THR = ${formatRpSlip(item.bonus)}</div>`);
+  }
+  if (item.catatan && String(item.catatan).trim()) {
+    noteBlocks.push(`<div><strong>Potongan / Lainnya :</strong><br>- ${escapeHtml(String(item.catatan).trim())}</div>`);
+  }
+  const notesHtml = noteBlocks.length > 0
+    ? noteBlocks.join('<div style="height:6px;"></div>')
+    : `<div>Kehadiran: ${item.hadir || 0} hari | Telat: ${item.telat || 0}x | Alpha: ${item.alpha || 0} hari | Lembur: ${item.lemburJam || 0} jam</div>`;
+
+  const terbilangText = numberToTerbilang(item.gajiBersih);
 
   document.getElementById('payslipContent').innerHTML = `
-    <div class="rounded-2xl border-2 border-[#111111] bg-[#FFFDF7] text-[#111111] p-4 space-y-3 shadow-[3px_3px_0_#111111]">
-      <div class="flex items-start justify-between border-b-2 border-dashed border-[#111111]/30 pb-3">
-        <div>
-          <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#F25019]">SLIP GAJI RESMI</p>
-          <h3 class="text-base font-black">Absensi Jiwa Raga</h3>
-          <p class="text-[11px] font-semibold text-[#4F4639]">Periode: ${escapeHtml(periodLabel)}</p>
+    <div class="jr-payslip-scroll">
+      <div class="jr-payslip-sheet">
+        <div class="jr-slip-kop">
+          ${logoSrc ? `<img src="${logoSrc}" alt="Logo Jiwa Raga" class="jr-slip-logo" onerror="const fb=getEmbeddedLogoFallbackSrc();if(fb&&this.src!==fb)this.src=fb;" />` : ''}
+          <div class="jr-slip-company">
+            <h3>JIWA RAGA KITCHENETTE</h3>
+            <p>Jl. Veteran No. 17 Kota Padang - Kode Pos 25116</p>
+            <p>Email: jiwaraga.idn@gmail.com | Phone: 081267788628</p>
+          </div>
         </div>
-        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border border-[#111111] ${isPaid ? 'bg-[#B9D256]' : 'bg-[#FFD426]'}">
-          ${isPaid ? '✓ LUNAS' : '⏳ PROSES'}
-        </span>
-      </div>
 
-      <div class="grid grid-cols-2 gap-2 text-xs bg-[#EFE2CE]/60 p-2.5 rounded-xl border border-[#111111]/20">
-        <div><span class="text-[10px] text-[#4F4639] block">Nama</span><strong>${escapeHtml(item.nama)}</strong></div>
-        <div><span class="text-[10px] text-[#4F4639] block">NIK / Divisi</span><strong>${escapeHtml(item.nik)} • ${escapeHtml(item.divisi)}</strong></div>
-        <div class="col-span-2 text-[11px] pt-1 border-t border-[#111111]/10">
-          Kehadiran: <strong>${item.hadir} hari</strong> • Telat: <strong>${item.telat}x</strong> • Alpha: <strong>${item.alpha}h</strong> • Lembur: <strong>${item.lemburJam} jam</strong>
+        <div class="jr-slip-title">SLIP GAJI KARYAWAN</div>
+
+        <table class="jr-slip-meta">
+          <tr>
+            <td class="jr-lbl">Nama Karyawan</td>
+            <td class="jr-val jr-name-hi">${escapeHtml(item.nama || emp.nama || '-')}</td>
+            <td class="jr-lbl"></td>
+            <td class="jr-val"></td>
+          </tr>
+          <tr>
+            <td class="jr-lbl">NIK</td>
+            <td class="jr-val">${escapeHtml(item.nik || emp.nik || '-')}</td>
+            <td class="jr-lbl">Email</td>
+            <td class="jr-val">${escapeHtml(empEmail)}</td>
+          </tr>
+          <tr>
+            <td class="jr-lbl">Status</td>
+            <td class="jr-val">${escapeHtml(empStatus)}</td>
+            <td class="jr-lbl">Divisi</td>
+            <td class="jr-val">${escapeHtml(empDivisi)}</td>
+          </tr>
+          <tr>
+            <td class="jr-lbl">No. Telepon</td>
+            <td class="jr-val">${escapeHtml(empPhone)}</td>
+            <td class="jr-lbl">Jabatan</td>
+            <td class="jr-val">${escapeHtml(empJabatan)}</td>
+          </tr>
+          <tr>
+            <td class="jr-lbl">Alamat</td>
+            <td class="jr-val">${escapeHtml(empAlamat)}</td>
+            <td class="jr-lbl">Periode Gaji</td>
+            <td class="jr-val">${escapeHtml(periodMonthOnly)}</td>
+          </tr>
+        </table>
+
+        <div class="jr-slip-cols">
+          <table class="jr-slip-table">
+            <thead>
+              <tr><th colspan="2" class="jr-sec-hdr">PENGHASILAN</th></tr>
+            </thead>
+            <tbody>
+              <tr class="jr-sub-hdr"><td>Komponen</td><td>Nominal</td></tr>
+              ${renderRows(earnings)}
+              <tr class="jr-total-row">
+                <td>TOTAL PENGHASILAN</td>
+                <td class="jr-num">${formatRpSlip(item.totalPendapatan)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="jr-slip-table">
+            <thead>
+              <tr><th colspan="2" class="jr-sec-hdr">POTONGAN</th></tr>
+            </thead>
+            <tbody>
+              <tr class="jr-sub-hdr"><td>Komponen</td><td>Nominal</td></tr>
+              ${renderRows(deductions)}
+              <tr class="jr-total-row">
+                <td>TOTAL POTONGAN</td>
+                <td class="jr-num">${formatRpSlip(item.totalPotongan)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <table class="jr-slip-net">
+          <tr>
+            <td class="jr-net-lbl">Gaji Bersih Diterima</td>
+            <td class="jr-net-val">${formatRpSlip(item.gajiBersih)}</td>
+          </tr>
+          <tr>
+            <td class="jr-net-lbl">Terbilang</td>
+            <td class="jr-net-val">${escapeHtml(terbilangText)}</td>
+          </tr>
+        </table>
+
+        <table class="jr-slip-notes">
+          <tr>
+            <td class="jr-notes-lbl">Keterangan</td>
+            <td>${notesHtml}</td>
+          </tr>
+        </table>
+
+        <div class="jr-slip-sign-wrap">
+          <div class="jr-slip-sign">
+            <div>Padang, ${escapeHtml(signDateStr)}</div>
+            <div>Mengetahui,</div>
+            <div class="jr-slip-sign-space"></div>
+            <div><strong>OWNER</strong></div>
+            <div><strong>RAGA HUSNALDI PUTRA</strong></div>
+          </div>
         </div>
       </div>
-
-      <div class="space-y-1.5 text-xs">
-        <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#106B3E]">A. Pendapatan</p>
-        <div class="flex justify-between"><span>Gaji Pokok</span><span class="font-mono font-bold">${formatRupiah(item.gajiPokok)}</span></div>
-        <div class="flex justify-between"><span>Tunjangan Jabatan</span><span class="font-mono font-bold">${formatRupiah(item.tunjangan)}</span></div>
-        <div class="flex justify-between"><span>Uang Makan (${item.hadir} × ${formatRupiah(item.uangMakan)})</span><span class="font-mono font-bold">${formatRupiah(item.totalUangMakan)}</span></div>
-        <div class="flex justify-between"><span>Lembur (${item.lemburJam}j × ${formatRupiah(item.tarifLembur)})</span><span class="font-mono font-bold">${formatRupiah(item.totalLembur)}</span></div>
-        ${item.bonus > 0 ? `<div class="flex justify-between"><span>Bonus / THR</span><span class="font-mono font-bold">${formatRupiah(item.bonus)}</span></div>` : ''}
-        <div class="flex justify-between pt-1 border-t border-[#111111]/20 font-extrabold">
-          <span>Total Pendapatan (Gross)</span><span class="font-mono">${formatRupiah(item.totalPendapatan)}</span>
-        </div>
-      </div>
-
-      <div class="space-y-1.5 text-xs pt-1">
-        <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#D92D20]">B. Potongan</p>
-        <div class="flex justify-between"><span>Pot. Terlambat (${item.telat}×)</span><span class="font-mono font-bold">${formatRupiah(item.totalPotTelat)}</span></div>
-        <div class="flex justify-between"><span>Pot. Alpha (${item.alpha}h)</span><span class="font-mono font-bold">${formatRupiah(item.totalPotAbsen)}</span></div>
-        <div class="flex justify-between"><span>BPJS / Potongan Tetap</span><span class="font-mono font-bold">${formatRupiah(item.bpjs)}</span></div>
-        ${Number(item.pph21) > 0 ? `<div class="flex justify-between"><span>PPh 21</span><span class="font-mono font-bold">${formatRupiah(item.pph21)}</span></div>` : ''}
-        ${item.kasbon > 0 ? `<div class="flex justify-between"><span>Cicilan Kasbon</span><span class="font-mono font-bold">${formatRupiah(item.kasbon)}</span></div>` : ''}
-        <div class="flex justify-between pt-1 border-t border-[#111111]/20 font-extrabold text-[#D92D20]">
-          <span>Total Potongan</span><span class="font-mono">- ${formatRupiah(item.totalPotongan)}</span>
-        </div>
-      </div>
-
-      <div class="p-3 rounded-xl bg-[#0E4194] text-white flex items-center justify-between border-2 border-[#111111]">
-        <span class="text-xs font-extrabold uppercase">Take Home Pay</span>
-        <span class="text-lg font-mono font-black text-[#FFD426]">${formatRupiah(item.gajiBersih)}</span>
-      </div>
-
-      ${item.catatan ? `<p class="text-[11px] italic text-[#4F4639]">Catatan: ${escapeHtml(item.catatan)}</p>` : ''}
     </div>
   `;
 
