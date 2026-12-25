@@ -5437,9 +5437,9 @@ function ensureSetup_(forceRebuild) {
   let shM = ss.getSheetByName(SHEET_MASTER);
   const MASTER_HEADERS = [[
     'No', 'NIK', 'Nama Karyawan', 'Divisi', 'Jabatan', 'Shift Default',
-    'PIN', 'No WhatsApp', 'JadwalMasuk', 'JadwalKeluar',
+    'PIN', 'No WhatsApp', 'Alamat', 'Email', 'JadwalMasuk', 'JadwalKeluar',
     'GajiPokok', 'Tunjangan', 'UangMakan', 'TarifLembur',
-    'PotTelat', 'PotAbsen', 'BPJS', 'Alamat', 'Email'
+    'PotTelat', 'PotAbsen', 'BPJS'
   ]];
   if (!shM) {
     shM = ss.insertSheet(SHEET_MASTER);
@@ -5447,8 +5447,12 @@ function ensureSetup_(forceRebuild) {
       .setFontWeight('bold').setBackground('#0E4194').setFontColor('#FFFFFF');
     shM.setFrozenRows(1);
   } else {
-    // Pastikan header A1:S1 sesuai susunan data di Master_Karyawan
-    // (kolom R = Alamat, S = Email) tanpa menggeser nominal gaji A-Q.
+    // Auto-migrasi aman: jika kolom I masih JadwalMasuk, geser 2 kolom ke kanan setelah No WhatsApp (H)
+    // untuk menyisipkan Alamat (I) dan Email (J) tanpa kehilangan data existing.
+    const colIHeader = String(shM.getRange(1, 9).getValue() || '').trim().toLowerCase();
+    if (colIHeader !== 'alamat' && colIHeader.indexOf('jadwal') !== -1) {
+      shM.insertColumnsAfter(8, 2);
+    }
     shM.getRange('A1:S1').setValues(MASTER_HEADERS)
       .setFontWeight('bold').setBackground('#0E4194').setFontColor('#FFFFFF');
   }
@@ -5989,17 +5993,17 @@ function readEmployees_() {
       shift: String(r[5] || 'P').trim(),             // Kolom F: Shift Default
       pin: String(r[6] || '123456').trim(),          // Kolom G: PIN
       noHp: String(r[7] || '').trim(),               // Kolom H: No WhatsApp
-      jadwalMasuk: formatTimeGS_(r[8]) || '08:00',   // Kolom I: JadwalMasuk
-      jadwalKeluar: formatTimeGS_(r[9]) || '16:00',  // Kolom J: JadwalKeluar
-      gajiPokok: r[10] !== '' && r[10] !== undefined ? Number(r[10]) : undefined,    // Kolom K: GajiPokok
-      tunjangan: r[11] !== '' && r[11] !== undefined ? Number(r[11]) : undefined,    // Kolom L: Tunjangan
-      uangMakan: r[12] !== '' && r[12] !== undefined ? Number(r[12]) : undefined,    // Kolom M: UangMakan
-      tarifLembur: r[13] !== '' && r[13] !== undefined ? Number(r[13]) : undefined,  // Kolom N: TarifLembur
-      potTelat: r[14] !== '' && r[14] !== undefined ? Number(r[14]) : undefined,     // Kolom O: PotTelat
-      potAbsen: r[15] !== '' && r[15] !== undefined ? Number(r[15]) : undefined,     // Kolom P: PotAbsen
-      bpjs: r[16] !== '' && r[16] !== undefined ? Number(r[16]) : undefined,         // Kolom Q: BPJS
-      alamat: String(r[17] || '').trim(),                                           // Kolom R: Alamat
-      email: String(r[18] || '').trim()                                             // Kolom S: Email
+      alamat: String(r[8] || '').trim(),             // Kolom I: Alamat
+      email: String(r[9] || '').trim(),              // Kolom J: Email
+      jadwalMasuk: formatTimeGS_(r[10]) || '08:00',  // Kolom K: JadwalMasuk
+      jadwalKeluar: formatTimeGS_(r[11]) || '16:00', // Kolom L: JadwalKeluar
+      gajiPokok: r[12] !== '' && r[12] !== undefined ? Number(r[12]) : undefined,    // Kolom M: GajiPokok
+      tunjangan: r[13] !== '' && r[13] !== undefined ? Number(r[13]) : undefined,    // Kolom N: Tunjangan
+      uangMakan: r[14] !== '' && r[14] !== undefined ? Number(r[14]) : undefined,    // Kolom O: UangMakan
+      tarifLembur: r[15] !== '' && r[15] !== undefined ? Number(r[15]) : undefined,  // Kolom P: TarifLembur
+      potTelat: r[16] !== '' && r[16] !== undefined ? Number(r[16]) : undefined,     // Kolom Q: PotTelat
+      potAbsen: r[17] !== '' && r[17] !== undefined ? Number(r[17]) : undefined,     // Kolom R: PotAbsen
+      bpjs: r[18] !== '' && r[18] !== undefined ? Number(r[18]) : undefined          // Kolom S: BPJS
     });
   }
   return list;
@@ -6070,17 +6074,17 @@ function upsertEmployee_(emp, oldNik) {
     emp.shift || 'P',                // Kolom F: Shift Default
     emp.pin || '123456',             // Kolom G: PIN
     emp.noHp || '',                  // Kolom H: No WhatsApp
-    emp.jadwalMasuk || '08:00',      // Kolom I: JadwalMasuk
-    emp.jadwalKeluar || '16:00',     // Kolom J: JadwalKeluar
-    Number(emp.gajiPokok || 0),      // Kolom K: GajiPokok
-    Number(emp.tunjangan || 0),      // Kolom L: Tunjangan
-    Number(emp.uangMakan || 0),      // Kolom M: UangMakan
-    Number(emp.tarifLembur || 0),    // Kolom N: TarifLembur
-    Number(emp.potTelat || 0),       // Kolom O: PotTelat
-    Number(emp.potAbsen || 0),       // Kolom P: PotAbsen
-    Number(emp.bpjs || 0),           // Kolom Q: BPJS
-    emp.alamat || '',                // Kolom R: Alamat
-    emp.email || ''                  // Kolom S: Email
+    emp.alamat || '',                // Kolom I: Alamat
+    emp.email || '',                 // Kolom J: Email
+    emp.jadwalMasuk || '08:00',      // Kolom K: JadwalMasuk
+    emp.jadwalKeluar || '16:00',     // Kolom L: JadwalKeluar
+    Number(emp.gajiPokok || 0),      // Kolom M: GajiPokok
+    Number(emp.tunjangan || 0),      // Kolom N: Tunjangan
+    Number(emp.uangMakan || 0),      // Kolom O: UangMakan
+    Number(emp.tarifLembur || 0),    // Kolom P: TarifLembur
+    Number(emp.potTelat || 0),       // Kolom Q: PotTelat
+    Number(emp.potAbsen || 0),       // Kolom R: PotAbsen
+    Number(emp.bpjs || 0)            // Kolom S: BPJS
   ];
   let updated = false;
   for (let i = 1; i < rows.length; i++) {
@@ -6514,14 +6518,14 @@ function ensurePayrollFormulas_(ss) {
         'COUNTIFS(Presensi_Harian!$C$6:$C' + sep + 'B' + r + sep + 'Presensi_Harian!$S$6:$S' + sep + '"Alpha"' + sep + 'Presensi_Harian!$B$6:$B' + sep + '">="&' + startDt + sep + 'Presensi_Harian!$B$6:$B' + sep + '"<="&' + endDt + '))'
     ]);
     iToP.push([
-      '=IF(B' + r + '=""' + sep + '""' + sep + 'IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$Q' + sep + '10' + sep + 'FALSE)' + sep + '0))',
-      '=IF(B' + r + '=""' + sep + '""' + sep + 'IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$Q' + sep + '11' + sep + 'FALSE)' + sep + '0))',
-      '=IF(B' + r + '=""' + sep + '""' + sep + 'N(E' + r + ')*IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$Q' + sep + '12' + sep + 'FALSE)' + sep + '0))',
-      '=IF(B' + r + '=""' + sep + '""' + sep + 'N(H' + r + ')*IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$Q' + sep + '13' + sep + 'FALSE)' + sep + '0))',
+      '=IF(B' + r + '=""' + sep + '""' + sep + 'IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$S' + sep + '12' + sep + 'FALSE)' + sep + '0))',
+      '=IF(B' + r + '=""' + sep + '""' + sep + 'IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$S' + sep + '13' + sep + 'FALSE)' + sep + '0))',
+      '=IF(B' + r + '=""' + sep + '""' + sep + 'N(E' + r + ')*IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$S' + sep + '14' + sep + 'FALSE)' + sep + '0))',
+      '=IF(B' + r + '=""' + sep + '""' + sep + 'N(H' + r + ')*IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$S' + sep + '15' + sep + 'FALSE)' + sep + '0))',
       '=IF(B' + r + '=""' + sep + '""' + sep + 'SUMIFS(Bonus_THR!$G$2:$G' + sep + 'Bonus_THR!$C$2:$C' + sep + 'B' + r + sep + 'Bonus_THR!$B$2:$B' + sep + 'A' + r + '))',
-      '=IF(B' + r + '=""' + sep + '""' + sep + 'N(F' + r + ')*IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$Q' + sep + '14' + sep + 'FALSE)' + sep + '0))',
-      '=IF(B' + r + '=""' + sep + '""' + sep + 'N(G' + r + ')*IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$Q' + sep + '15' + sep + 'FALSE)' + sep + '0))',
-      '=IF(B' + r + '=""' + sep + '""' + sep + 'IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$Q' + sep + '16' + sep + 'FALSE)' + sep + '0))'
+      '=IF(B' + r + '=""' + sep + '""' + sep + 'N(F' + r + ')*IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$S' + sep + '16' + sep + 'FALSE)' + sep + '0))',
+      '=IF(B' + r + '=""' + sep + '""' + sep + 'N(G' + r + ')*IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$S' + sep + '17' + sep + 'FALSE)' + sep + '0))',
+      '=IF(B' + r + '=""' + sep + '""' + sep + 'IFERROR(VLOOKUP(B' + r + sep + 'Master_Karyawan!$B$2:$S' + sep + '18' + sep + 'FALSE)' + sep + '0))'
     ]);
     rToU.push([
       '=IF(B' + r + '=""' + sep + '""' + sep + 'SUMIFS(Pinjaman_Kasbon!$G$2:$G' + sep + 'Pinjaman_Kasbon!$B$2:$B' + sep + 'B' + r + sep + 'Pinjaman_Kasbon!$I$2:$I' + sep + '"aktif")+SUMIFS(Pinjaman_Kasbon!$G$2:$G' + sep + 'Pinjaman_Kasbon!$B$2:$B' + sep + 'B' + r + sep + 'Pinjaman_Kasbon!$I$2:$I' + sep + '"disetujui"))',
