@@ -335,6 +335,398 @@
       } catch (e) {}
     })();
   </script>
+
+  <!-- JR Motion System: Shared Element, Spring, Morph & Stagger -->
+  <style id="jr-motion-styles">
+    :root {
+      --jr-spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --jr-spring-gentle: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --jr-spring-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      --jr-ease-exit: cubic-bezier(0.4, 0, 0.85, 0.6);
+      --jr-press: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* ── 1. SPRING PHYSICS: Buttons, Cards, Pills & Badges ─────────────── */
+    .jr-btn {
+      transition:
+        transform 0.34s var(--jr-spring-snappy),
+        box-shadow 0.28s var(--jr-spring-snappy),
+        background-color 0.22s ease,
+        color 0.22s ease,
+        opacity 0.18s ease !important;
+      will-change: transform;
+    }
+    .jr-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink-shadow);
+    }
+    .jr-btn:active {
+      transform: translate(2px, 2px) scale(0.96) !important;
+      box-shadow: 1px 1px 0 var(--ink-shadow) !important;
+      transition-duration: 0.08s !important;
+    }
+
+    .jr-card, .jr-card-lg {
+      transition:
+        transform 0.38s var(--jr-spring-gentle),
+        box-shadow 0.32s var(--jr-spring-gentle),
+        border-color 0.24s ease,
+        background-color 0.28s ease !important;
+    }
+
+    .status-pill, .jr-pill {
+      transition:
+        transform 0.35s var(--jr-spring-snappy),
+        background-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s var(--jr-spring-snappy);
+    }
+    .status-pill:active {
+      transform: scale(0.92);
+    }
+
+    /* Nav buttons tactile spring */
+    nav button {
+      transition:
+        transform 0.3s var(--jr-spring-snappy),
+        background-color 0.2s ease,
+        color 0.2s ease !important;
+    }
+    nav button:active {
+      transform: scale(0.9) !important;
+    }
+
+    /* Sidebar spring slide */
+    #desktopLeftSidebar {
+      transition:
+        transform 0.42s var(--jr-spring-gentle),
+        box-shadow 0.32s ease !important;
+    }
+    #desktopLeftSidebar .sidebar-handle-icon {
+      transition: transform 0.42s var(--jr-spring-snappy) !important;
+    }
+
+    /* Logo spring micro-interaction */
+    .jiwa-logo-wrap {
+      transition: transform 0.45s var(--jr-spring-snappy), box-shadow 0.3s ease;
+    }
+    .jiwa-logo-wrap:hover {
+      transform: rotate(-4deg) scale(1.06);
+    }
+
+    /* Corner sparkle ambient gentle breathe */
+    .jr-sparkle-anim {
+      animation: jrSparkleFloat 4.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .jr-sparkle-anim:nth-of-type(2) {
+      animation-delay: 1.4s;
+      animation-duration: 5s;
+    }
+    @keyframes jrSparkleFloat {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.12) rotate(10deg); }
+    }
+
+    /* ── 2. STAGGER ENTRANCE ANIMATIONS ─────────────────────────────────── */
+    @keyframes jrStaggerUp {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes jrStaggerSide {
+      0% {
+        opacity: 0;
+        transform: translateX(16px) scale(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    .jr-stagger-in {
+      animation: jrStaggerUp 0.48s var(--jr-spring-gentle) both;
+      animation-delay: calc(var(--jr-i, 0) * 42ms);
+    }
+    .jr-stagger-fast {
+      animation: jrStaggerUp 0.38s var(--jr-spring-gentle) both;
+      animation-delay: calc(var(--jr-i, 0) * 28ms);
+    }
+    .jr-stagger-side {
+      animation: jrStaggerSide 0.4s var(--jr-spring-snappy) both;
+      animation-delay: calc(var(--jr-i, 0) * 22ms);
+    }
+
+    /* Replace flat fade-in with spring-up entrance */
+    .fade-in {
+      animation: jrStaggerUp 0.36s var(--jr-spring-gentle) both;
+    }
+
+    /* ── 3. MODAL & SHEET SPRING + BACKDROP BLUR MORPH ──────────────────── */
+    @keyframes jrSheetIn {
+      0% {
+        opacity: 0;
+        transform: translateY(48px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes jrSheetOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(44px) scale(0.95);
+      }
+    }
+    @keyframes jrSheetInCenter {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 28px)) scale(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+    @keyframes jrSheetOutCenter {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 24px)) scale(0.93);
+      }
+    }
+    @keyframes jrBackdropIn {
+      from { opacity: 0; backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); }
+      to   { opacity: 1; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    }
+    @keyframes jrBackdropOut {
+      from { opacity: 1; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+      to   { opacity: 0; backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); }
+    }
+    @keyframes jrPanelMorphIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+        clip-path: inset(0 0 100% 0 round 12px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        clip-path: inset(0 0 0% 0 round 0px);
+      }
+    }
+    @keyframes jrPanelMorphOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        clip-path: inset(0 0 0% 0);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+        clip-path: inset(0 0 100% 0);
+      }
+    }
+
+    .modal-backdrop {
+      animation: jrBackdropIn 0.26s ease-out both;
+    }
+    .jr-modal-closing .modal-backdrop {
+      animation: jrBackdropOut 0.2s ease-in both !important;
+      pointer-events: none;
+    }
+
+    .modal-slide {
+      animation: jrSheetIn 0.42s var(--jr-spring-gentle) both;
+      transform-origin: bottom center;
+    }
+    .jr-modal-closing .modal-slide {
+      animation: jrSheetOut 0.2s var(--jr-ease-exit) both !important;
+    }
+
+    /* Fullscreen inner admin modals morph-slide */
+    .jr-inner-modal-open > div {
+      animation: jrFullPanelIn 0.38s var(--jr-spring-gentle) both;
+    }
+    .jr-modal-closing.jr-inner-modal > div {
+      animation: jrFullPanelOut 0.2s var(--jr-ease-exit) both !important;
+    }
+    @keyframes jrFullPanelIn {
+      0% { opacity: 0; transform: translateY(22px) scale(0.975); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes jrFullPanelOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(18px) scale(0.98); }
+    }
+
+    @media (min-width: 768px) {
+      #modal-payroll-edit .modal-slide,
+      #modal-payslip .modal-slide {
+        animation: jrSheetInCenter 0.4s var(--jr-spring-gentle) both;
+        transform-origin: center center;
+      }
+      #modal-payroll-edit.jr-modal-closing .modal-slide,
+      #modal-payslip.jr-modal-closing .modal-slide {
+        animation: jrSheetOutCenter 0.2s var(--jr-ease-exit) both !important;
+      }
+    }
+
+    /* Filters / Sort collapsible morph */
+    .jr-panel-morph-in {
+      animation: jrPanelMorphIn 0.32s var(--jr-spring-smooth) both;
+    }
+    .jr-panel-morph-out {
+      animation: jrPanelMorphOut 0.2s ease-in both;
+    }
+
+    /* Sync error overlay spring pop */
+    #syncErrorOverlay:not(.hidden) > div {
+      animation: jrPopSpring 0.42s var(--jr-spring-snappy) both;
+    }
+    @keyframes jrPopSpring {
+      0% { opacity: 0; transform: scale(0.84) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ── 4. TOAST SPRING POP ────────────────────────────────────────────── */
+    @keyframes jrToastIn {
+      0% { opacity: 0; transform: translateY(-20px) scale(0.88); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes jrToastOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+    }
+    .toast {
+      animation: jrToastIn 0.4s var(--jr-spring-snappy) both !important;
+    }
+    .toast.jr-toast-exit {
+      animation: jrToastOut 0.22s ease-in both !important;
+    }
+
+    /* ── 5. MORPHING PILL INDICATOR (Tab / Toggle Switchers) ────────────── */
+    .jr-morph-group {
+      position: relative;
+      isolation: isolate;
+    }
+    .jr-morph-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 0.65rem;
+      background-color: var(--primary);
+      border: 1.5px solid #111111;
+      box-shadow: 2px 2px 0 var(--ink-shadow);
+      pointer-events: none;
+      z-index: 0;
+      transition:
+        transform 0.38s var(--jr-spring-snappy),
+        width 0.36s var(--jr-spring-snappy),
+        height 0.36s var(--jr-spring-snappy),
+        opacity 0.2s ease;
+      will-change: transform, width;
+    }
+    .jr-morph-group > button {
+      position: relative;
+      z-index: 1;
+    }
+    .jr-morph-group.jr-has-pill > button.jr-morph-active {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    /* Shift badge morph pop on cycle */
+    @keyframes jrBadgePop {
+      0%   { transform: scale(0.72) rotate(-8deg); }
+      60%  { transform: scale(1.16) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .jr-badge-pop {
+      animation: jrBadgePop 0.36s var(--jr-spring-snappy) both;
+    }
+
+    /* Salary morph reveal (Karyawan) */
+    @keyframes jrSalaryMorph {
+      0%   { opacity: 0.2; filter: blur(6px); transform: scale(0.94); }
+      100% { opacity: 1; filter: blur(0px); transform: scale(1); }
+    }
+    .jr-salary-morph {
+      animation: jrSalaryMorph 0.32s var(--jr-spring-gentle) both;
+    }
+
+    /* ── 6. VIEW TRANSITIONS API: Shared Element + Theme Radial Morph ───── */
+    ::view-transition-group(jr-brand-logo),
+    ::view-transition-group(jr-brand-wordmark) {
+      animation-duration: 0.48s;
+      animation-timing-function: var(--jr-spring-gentle);
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.38s;
+      animation-timing-function: var(--jr-spring-smooth);
+    }
+    html.jr-theme-transition::view-transition-old(root) {
+      animation: none;
+      z-index: 1;
+    }
+    html.jr-theme-transition::view-transition-new(root) {
+      animation: jrThemeReveal 0.56s var(--jr-spring-smooth) both;
+      z-index: 2;
+    }
+    @keyframes jrThemeReveal {
+      from {
+        clip-path: circle(0px at var(--jr-vt-x, 50vw) var(--jr-vt-y, 50vh));
+      }
+      to {
+        clip-path: circle(var(--jr-vt-r, 150vmax) at var(--jr-vt-x, 50vw) var(--jr-vt-y, 50vh));
+      }
+    }
+
+    /* Shared Element FLIP Ghost */
+    .jr-shared-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      margin: 0 !important;
+      transform-origin: top left;
+      will-change: transform, border-radius, opacity;
+      overflow: hidden;
+    }
+
+    /* ── 7. ACCESSIBILITY & PRINT SAFETY ────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    @media print {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+      }
+      .jr-shared-ghost, .jr-morph-pill { display: none !important; }
+    }
+  </style>
+
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0 flex flex-col h-mobile-screen overflow-hidden">
   <!-- ════════════════════════════════════════════════════════════════════════ -->
@@ -7054,5 +7446,806 @@ function init() {
 window.addEventListener('DOMContentLoaded', init);
 
 </script>
+
+<script id="jr-motion-engine">
+(function () {
+  'use strict';
+
+  const SPRING_GENTLE = 'cubic-bezier(0.22, 1.28, 0.36, 1)';
+  const SPRING_SNAPPY = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+  const SPRING_SMOOTH = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const EASE_EXIT     = 'cubic-bezier(0.4, 0, 0.85, 0.6)';
+
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const isVisible = el => !!(el && !el.classList.contains('hidden') && el.offsetParent !== null);
+
+  // Track last clicked interactive element/card for shared-element transitions
+  let lastClickOrigin = null;
+  let lastCardOriginByIdx = new Map();
+  let lastPhotoOrigin = null;
+  let lastThemeClick = { x: window.innerWidth / 2, y: 40 };
+
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[onclick*="toggleTheme"]')) {
+      lastThemeClick = { x: e.clientX, y: e.clientY };
+    }
+    const card = t.closest('[data-idx]');
+    if (card) {
+      const idx = card.getAttribute('data-idx');
+      if (idx !== null) lastCardOriginByIdx.set(idx, card);
+      lastClickOrigin = card;
+    }
+    const thumb = t.closest('[id^="thumb-"], [onclick*="viewFullPhoto"]');
+    if (thumb) {
+      lastPhotoOrigin = thumb.querySelector('img') || thumb;
+    }
+    const slipBtn = t.closest('[onclick*="openPayslipModal"], [onclick*="openMyPayslip"]');
+    if (slipBtn) {
+      lastClickOrigin = slipBtn.closest('.jr-card') || slipBtn;
+    }
+  }, true);
+
+  // ── Helper: Stagger Entrance ─────────────────────────────────────────────
+  function staggerItems(elements, opts = {}) {
+    if (prefersReducedMotion()) return;
+    const {
+      cls = 'jr-stagger-in',
+      cap = 10,
+      restart = true
+    } = opts;
+    const list = Array.from(elements || []).filter(Boolean);
+    list.forEach((el, idx) => {
+      el.style.setProperty('--jr-i', String(Math.min(idx, cap)));
+      if (restart) {
+        el.classList.remove('jr-stagger-in', 'jr-stagger-fast', 'jr-stagger-side');
+        // Force reflow only on small/visible first batch
+        if (idx <= cap) void el.offsetWidth;
+      }
+      el.classList.add(cls);
+    });
+  }
+
+  function decorateSparkles() {
+    document.querySelectorAll('#view-admin-login svg.pointer-events-none, #view-login svg.pointer-events-none')
+      .forEach(s => s.classList.add('jr-sparkle-anim'));
+  }
+
+  // ── Helper: Shared Element FLIP Ghost Transition ─────────────────────────
+  function flySharedElement(sourceEl, targetEl, opts = {}) {
+    if (prefersReducedMotion() || !sourceEl || !targetEl) return null;
+    try {
+      const fromRect = sourceEl.getBoundingClientRect();
+      const toRect = targetEl.getBoundingClientRect();
+      if (!fromRect.width || !fromRect.height || !toRect.width || !toRect.height) return null;
+
+      const duration = opts.duration || 420;
+      const easing = opts.easing || SPRING_GENTLE;
+      const ghost = (opts.cloneEl || sourceEl).cloneNode(true);
+      ghost.removeAttribute('id');
+      ghost.classList.add('jr-shared-ghost');
+
+      const csFrom = window.getComputedStyle(sourceEl);
+      const csTo = window.getComputedStyle(targetEl);
+
+      Object.assign(ghost.style, {
+        left: `${fromRect.left}px`,
+        top: `${fromRect.top}px`,
+        width: `${fromRect.width}px`,
+        height: `${fromRect.height}px`,
+        borderRadius: csFrom.borderRadius || '16px',
+        boxShadow: '0 14px 36px rgba(17,17,17,0.22)',
+        background: opts.background || csFrom.backgroundColor || 'transparent',
+        opacity: '1'
+      });
+
+      document.body.appendChild(ghost);
+      const prevVis = targetEl.style.visibility;
+      if (opts.hideTarget !== false) targetEl.style.visibility = 'hidden';
+
+      const dx = toRect.left - fromRect.left;
+      const dy = toRect.top - fromRect.top;
+      const sx = toRect.width / fromRect.width;
+      const sy = toRect.height / fromRect.height;
+
+      const anim = ghost.animate([
+        {
+          transform: 'translate3d(0,0,0) scale(1,1)',
+          borderRadius: csFrom.borderRadius || '16px',
+          opacity: 1
+        },
+        {
+          transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
+          borderRadius: csTo.borderRadius || '24px',
+          opacity: opts.fadeOut ? 0.15 : 1
+        }
+      ], {
+        duration,
+        easing,
+        fill: 'forwards'
+      });
+
+      const cleanup = () => {
+        if (opts.hideTarget !== false) targetEl.style.visibility = prevVis;
+        ghost.remove();
+        if (typeof opts.onDone === 'function') opts.onDone();
+      };
+      anim.onfinish = cleanup;
+      anim.oncancel = cleanup;
+      return anim;
+    } catch (e) {
+      if (targetEl) targetEl.style.visibility = '';
+      return null;
+    }
+  }
+
+  // ── Helper: FLIP List ↔ Card Morph (Admin) ───────────────────────────────
+  function captureCardRects() {
+    const map = new Map();
+    document.querySelectorAll('#employeeList [data-idx]').forEach(el => {
+      map.set(el.getAttribute('data-idx'), el.getBoundingClientRect());
+    });
+    return map;
+  }
+
+  function playCardFlip(beforeMap) {
+    if (prefersReducedMotion() || !beforeMap || beforeMap.size === 0) return;
+    document.querySelectorAll('#employeeList [data-idx]').forEach((el, i) => {
+      const idx = el.getAttribute('data-idx');
+      const first = beforeMap.get(idx);
+      if (!first) return;
+      const last = el.getBoundingClientRect();
+      if (!last.width || !last.height) return;
+
+      const dx = first.left - last.left;
+      const dy = first.top - last.top;
+      const sx = first.width / last.width;
+      const sy = first.height / last.height;
+
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
+
+      el.style.transformOrigin = 'top left';
+      el.classList.remove('fade-in', 'jr-stagger-in', 'jr-stagger-fast');
+      el.animate([
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})` },
+        { transform: 'translate3d(0, 0, 0) scale(1, 1)' }
+      ], {
+        duration: 420,
+        delay: Math.min(i, 8) * 18,
+        easing: SPRING_GENTLE,
+        fill: 'none'
+      });
+    });
+  }
+
+  // ── Helper: Morphing Sliding Pill Indicator ──────────────────────────────
+  function syncMorphPill(groupEl, activeBtn, opts = {}) {
+    if (!groupEl || !activeBtn) return;
+    groupEl.classList.add('jr-morph-group');
+
+    let pill = groupEl.querySelector(':scope > .jr-morph-pill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.className = 'jr-morph-pill';
+      groupEl.insertBefore(pill, groupEl.firstChild);
+    }
+
+    // Clear old marker
+    groupEl.querySelectorAll(':scope > button').forEach(b => b.classList.remove('jr-morph-active'));
+    activeBtn.classList.add('jr-morph-active');
+    groupEl.classList.add('jr-has-pill');
+
+    const left = activeBtn.offsetLeft;
+    const top = activeBtn.offsetTop;
+    const w = activeBtn.offsetWidth;
+    const h = activeBtn.offsetHeight;
+    if (!w || !h) {
+      pill.style.opacity = '0';
+      return;
+    }
+
+    if (opts.bg) pill.style.backgroundColor = opts.bg;
+    pill.style.opacity = '1';
+    pill.style.width = `${w}px`;
+    pill.style.height = `${h}px`;
+    pill.style.borderRadius = window.getComputedStyle(activeBtn).borderRadius || '0.65rem';
+    pill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+  }
+
+  function refreshAllMorphPills() {
+    // 1. Admin List/Card toggle
+    const listBtn = document.getElementById('viewModeListBtn');
+    const cardBtn = document.getElementById('viewModeCardBtn');
+    if (listBtn && cardBtn && listBtn.parentElement) {
+      const isCard = typeof window.adminViewMode !== 'undefined'
+        ? window.adminViewMode === 'card'
+        : cardBtn.className.includes('bg-[var(--primary)]');
+      syncMorphPill(listBtn.parentElement, isCard ? cardBtn : listBtn);
+    }
+
+    // 2. Admin Schedule Sub-Tabs
+    const rBtn = document.getElementById('subTabRosterBtn');
+    const hBtn = document.getElementById('subTabHoursBtn');
+    if (rBtn && hBtn && rBtn.parentElement) {
+      const activeSub = rBtn.className.includes('bg-[var(--primary)]') ? rBtn : hBtn;
+      syncMorphPill(rBtn.parentElement, activeSub);
+    }
+
+    // 3. Admin Payroll 6-Tab Bar
+    const payActive = document.querySelector('.pay-subtab-btn.bg-\\[var\\(--primary\\)\\]') ||
+      Array.from(document.querySelectorAll('.pay-subtab-btn')).find(b => b.className.includes('bg-[var(--primary)]'));
+    if (payActive && payActive.parentElement) {
+      syncMorphPill(payActive.parentElement, payActive);
+    }
+
+    // 4. Admin Schedule Division Tabs
+    const divTabs = document.getElementById('divisionTabsContainer');
+    if (divTabs) {
+      const actDiv = Array.from(divTabs.querySelectorAll('button')).find(b => b.className.includes('bg-[var(--primary)]'));
+      if (actDiv) syncMorphPill(divTabs, actDiv);
+    }
+  }
+
+  // ── Shared Element between Login & App Header Logos ──────────────────────
+  function assignLogoTransitionNames(activeViewName) {
+    // Clear existing names so no duplicate view-transition-name ever occurs
+    document.querySelectorAll('[data-jr-vt]').forEach(el => {
+      el.style.viewTransitionName = '';
+      el.removeAttribute('data-jr-vt');
+    });
+
+    const viewMap = {
+      'admin-login': '#view-admin-login',
+      'kiosk': '#view-kiosk',
+      'login': '#view-login',
+      'employee': '#view-employee'
+    };
+    const rootSel = viewMap[activeViewName];
+    if (!rootSel) return;
+    const root = document.querySelector(rootSel);
+    if (!root) return;
+
+    const logo = root.querySelector('.jiwa-logo-wrap');
+    if (logo) {
+      logo.style.viewTransitionName = 'jr-brand-logo';
+      logo.setAttribute('data-jr-vt', 'logo');
+    }
+    const wordmark = root.querySelector('img[alt="Jiwa raga®"]');
+    if (wordmark && wordmark.parentElement) {
+      wordmark.parentElement.style.viewTransitionName = 'jr-brand-wordmark';
+      wordmark.parentElement.setAttribute('data-jr-vt', 'wordmark');
+    }
+  }
+
+  // ── 1. WRAP: showView (Shared Element + Stagger) ─────────────────────────
+  const origShowView = window.showView;
+  if (typeof origShowView === 'function') {
+    let lastViewName = null;
+    window.showView = function (viewName) {
+      if (viewName === lastViewName && !prefersReducedMotion()) {
+        origShowView.apply(this, arguments);
+        return;
+      }
+
+      const prevLogo = document.querySelector(
+        lastViewName === 'admin-login' ? '#view-admin-login .jiwa-logo-wrap' :
+        lastViewName === 'kiosk' ? '#view-kiosk header .jiwa-logo-wrap' :
+        lastViewName === 'login' ? '#view-login .jiwa-logo-wrap' :
+        lastViewName === 'employee' ? '#view-employee header .jiwa-logo-wrap' :
+        '__none__'
+      );
+      const prevLogoRect = prevLogo && isVisible(prevLogo) ? prevLogo.getBoundingClientRect() : null;
+
+      const doSwitch = () => {
+        assignLogoTransitionNames(viewName);
+        origShowView.call(window, viewName);
+        lastViewName = viewName;
+        requestAnimationFrame(() => {
+          triggerViewStagger(viewName);
+          refreshAllMorphPills();
+        });
+      };
+
+      if (!prefersReducedMotion() && document.startViewTransition && lastViewName !== null) {
+        try {
+          assignLogoTransitionNames(lastViewName);
+          const vt = document.startViewTransition(() => doSwitch());
+          vt.finished.catch(() => {});
+          return;
+        } catch (e) {}
+      }
+
+      doSwitch();
+
+      // JS FLIP Fallback for logo if View Transitions not used
+      if (!prefersReducedMotion() && prevLogo && prevLogoRect && !document.startViewTransition) {
+        requestAnimationFrame(() => {
+          const nextLogo = document.querySelector(
+            viewName === 'kiosk' ? '#view-kiosk header .jiwa-logo-wrap' :
+            viewName === 'employee' ? '#view-employee header .jiwa-logo-wrap' :
+            viewName === 'admin-login' ? '#view-admin-login .jiwa-logo-wrap' :
+            viewName === 'login' ? '#view-login .jiwa-logo-wrap' :
+            '__none__'
+          );
+          if (nextLogo && isVisible(nextLogo)) {
+            const ghost = prevLogo.cloneNode(true);
+            ghost.classList.add('jr-shared-ghost');
+            const toRect = nextLogo.getBoundingClientRect();
+            Object.assign(ghost.style, {
+              left: `${prevLogoRect.left}px`,
+              top: `${prevLogoRect.top}px`,
+              width: `${prevLogoRect.width}px`,
+              height: `${prevLogoRect.height}px`,
+              borderRadius: '9999px'
+            });
+            document.body.appendChild(ghost);
+            nextLogo.style.visibility = 'hidden';
+            const anim = ghost.animate([
+              { transform: 'translate3d(0,0,0) scale(1)' },
+              { transform: `translate3d(${toRect.left - prevLogoRect.left}px, ${toRect.top - prevLogoRect.top}px, 0) scale(${toRect.width / prevLogoRect.width})` }
+            ], { duration: 480, easing: SPRING_GENTLE });
+            anim.onfinish = () => { nextLogo.style.visibility = ''; ghost.remove(); };
+          }
+        });
+      }
+    };
+  }
+
+  function triggerViewStagger(viewName) {
+    if (prefersReducedMotion()) return;
+    decorateSparkles();
+    if (viewName === 'admin-login' || viewName === 'login') {
+      const card = document.querySelector(`#view-${viewName} .jr-card-lg`);
+      if (card) {
+        card.classList.remove('jr-stagger-in');
+        void card.offsetWidth;
+        card.classList.add('jr-stagger-in');
+        const inner = card.querySelectorAll(':scope > div, :scope > form > *, :scope > .text-center > *');
+        staggerItems(inner, { cls: 'jr-stagger-in', cap: 9 });
+      }
+      const badge = document.getElementById('loginSyncStatusBadge');
+      if (badge) staggerItems([badge], { cls: 'jr-stagger-in' });
+    } else if (viewName === 'employee') {
+      const cards = document.querySelectorAll('#view-employee main > div');
+      staggerItems(cards, { cls: 'jr-stagger-in', cap: 8 });
+      const strip = document.querySelectorAll('#empMyMonthStrip > div');
+      if (strip.length) staggerItems(strip, { cls: 'jr-stagger-side', cap: 12 });
+    } else if (viewName === 'kiosk') {
+      const cards = document.querySelectorAll('#employeeList [data-idx]');
+      if (cards.length) staggerItems(cards, { cls: 'jr-stagger-fast', cap: 10 });
+    }
+  }
+
+  // ── 2. WRAP: openModal & closeModal (Spring Exit + Shared Element) ───────
+  const modalCloseTimers = new Map();
+  const innerAdminIds = ['schedule', 'payroll', 'import', 'add', 'detail', 'export', 'kiosktools'];
+
+  const origOpenModal = window.openModal;
+  if (typeof origOpenModal === 'function') {
+    window.openModal = function (id) {
+      if (modalCloseTimers.has(id)) {
+        clearTimeout(modalCloseTimers.get(id));
+        modalCloseTimers.delete(id);
+      }
+      const target = document.getElementById('modal-' + id);
+      if (target) {
+        target.classList.remove('jr-modal-closing');
+        if (innerAdminIds.includes(id)) {
+          target.classList.add('jr-inner-modal', 'jr-inner-modal-open');
+        }
+      }
+
+      origOpenModal.apply(this, arguments);
+
+      if (!prefersReducedMotion() && target) {
+        requestAnimationFrame(() => {
+          // Stagger menu items inside modal
+          if (id === 'kiosktools' || id === 'export' || id === 'account') {
+            staggerItems(target.querySelectorAll('button.jr-card, button.jr-btn, .p-5 > button'), { cls: 'jr-stagger-fast', cap: 8 });
+          } else if (id === 'add') {
+            staggerItems(target.querySelectorAll('#employeeForm > *'), { cls: 'jr-stagger-fast', cap: 10 });
+          } else if (id === 'import') {
+            staggerItems(target.querySelectorAll('.overflow-auto > div'), { cls: 'jr-stagger-fast', cap: 8 });
+          } else if (id === 'detail') {
+            staggerItems(target.querySelectorAll('#detailContent .grid > div'), { cls: 'jr-stagger-fast', cap: 6 });
+          }
+          if (id === 'schedule' || id === 'payroll') {
+            setTimeout(refreshAllMorphPills, 40);
+          }
+        });
+      }
+    };
+  }
+
+  const origCloseModal = window.closeModal;
+  if (typeof origCloseModal === 'function') {
+    window.closeModal = function (id) {
+      const target = document.getElementById('modal-' + id);
+      if (!target || target.classList.contains('hidden') || prefersReducedMotion()) {
+        origCloseModal.apply(this, arguments);
+        return;
+      }
+
+      target.classList.add('jr-modal-closing');
+      target.classList.remove('jr-inner-modal-open');
+      if (modalCloseTimers.has(id)) clearTimeout(modalCloseTimers.get(id));
+
+      const timer = setTimeout(() => {
+        modalCloseTimers.delete(id);
+        target.classList.remove('jr-modal-closing');
+        origCloseModal.call(window, id);
+      }, 190);
+      modalCloseTimers.set(id, timer);
+    };
+  }
+
+  // Smooth spring close for Photo Camera Modal
+  const origClosePhotoModal = window.closePhotoModal;
+  if (typeof origClosePhotoModal === 'function') {
+    let photoCloseTimer = null;
+    window.closePhotoModal = function () {
+      const el = document.getElementById('modal-photo');
+      if (!el || el.classList.contains('hidden') || prefersReducedMotion()) {
+        origClosePhotoModal.apply(this, arguments);
+        return;
+      }
+      el.classList.add('jr-modal-closing');
+      if (photoCloseTimer) clearTimeout(photoCloseTimer);
+      photoCloseTimer = setTimeout(() => {
+        photoCloseTimer = null;
+        el.classList.remove('jr-modal-closing');
+        origClosePhotoModal.call(window);
+      }, 190);
+    };
+  }
+
+  // ── 3. WRAP: showDetail (Shared Element Card → Detail Modal) ─────────────
+  const origShowDetail = window.showDetail;
+  if (typeof origShowDetail === 'function') {
+    window.showDetail = function (idx) {
+      const srcCard = lastCardOriginByIdx.get(String(idx)) ||
+        document.querySelector(`#employeeList [data-idx="${idx}"]`);
+      const srcClone = srcCard ? srcCard.cloneNode(true) : null;
+      const srcRect = srcCard ? srcCard.getBoundingClientRect() : null;
+
+      origShowDetail.apply(this, arguments);
+
+      if (!prefersReducedMotion() && srcRect && srcClone) {
+        requestAnimationFrame(() => {
+          const detailModal = document.getElementById('modal-detail');
+          const detailInner = detailModal ? detailModal.querySelector('#detailContent') : null;
+          if (!detailInner) return;
+          const ghost = document.createElement('div');
+          ghost.className = 'jr-shared-ghost jr-card';
+          Object.assign(ghost.style, {
+            left: `${srcRect.left}px`,
+            top: `${srcRect.top}px`,
+            width: `${srcRect.width}px`,
+            height: `${srcRect.height}px`,
+            borderRadius: '20px',
+            background: 'var(--card)',
+            opacity: '0.96'
+          });
+          ghost.innerHTML = srcClone.innerHTML;
+          document.body.appendChild(ghost);
+          const toRect = detailModal.getBoundingClientRect();
+          const anim = ghost.animate([
+            {
+              transform: 'translate3d(0,0,0) scale(1,1)',
+              borderRadius: '20px',
+              opacity: 0.96
+            },
+            {
+              transform: `translate3d(${toRect.left - srcRect.left}px, ${toRect.top - srcRect.top}px, 0) scale(${toRect.width / srcRect.width}, ${Math.min(toRect.height / srcRect.height, 4)})`,
+              borderRadius: '12px',
+              opacity: 0
+            }
+          ], { duration: 360, easing: SPRING_SMOOTH });
+          anim.onfinish = () => ghost.remove();
+          anim.oncancel = () => ghost.remove();
+        });
+      }
+    };
+  }
+
+  // ── 4. WRAP: viewFullPhoto (Shared Element Thumbnail → Fullscreen) ───────
+  const origViewFullPhoto = window.viewFullPhoto;
+  if (typeof origViewFullPhoto === 'function') {
+    window.viewFullPhoto = function (idx, type) {
+      const originThumb = document.getElementById(`thumb-${type}`) || lastPhotoOrigin;
+      const originImg = originThumb ? (originThumb.querySelector('img') || originThumb) : null;
+      const fromRect = originImg && isVisible(originImg) ? originImg.getBoundingClientRect() : null;
+
+      origViewFullPhoto.apply(this, arguments);
+
+      if (!prefersReducedMotion() && fromRect) {
+        requestAnimationFrame(() => {
+          const viewImg = document.getElementById('photoViewImg');
+          if (!viewImg) return;
+          const clone = viewImg.cloneNode(true);
+          flySharedElement(
+            { getBoundingClientRect: () => fromRect, ...originImg },
+            viewImg,
+            { cloneEl: clone, duration: 420, easing: SPRING_GENTLE, background: '#000' }
+          );
+        });
+      }
+    };
+  }
+
+  // ── 5. WRAP: openPayslipModal (Shared Element → Payslip) ─────────────────
+  const origOpenPayslipModal = window.openPayslipModal;
+  if (typeof origOpenPayslipModal === 'function') {
+    window.openPayslipModal = function () {
+      const srcEl = lastClickOrigin;
+      const srcRect = srcEl && isVisible(srcEl) ? srcEl.getBoundingClientRect() : null;
+
+      origOpenPayslipModal.apply(this, arguments);
+
+      if (!prefersReducedMotion() && srcRect) {
+        requestAnimationFrame(() => {
+          const sheet = document.querySelector('#modal-payslip #payslipContent > div');
+          if (!sheet) return;
+          const toRect = sheet.getBoundingClientRect();
+          if (!toRect.width || !toRect.height) return;
+          const ghost = document.createElement('div');
+          ghost.className = 'jr-shared-ghost';
+          Object.assign(ghost.style, {
+            left: `${srcRect.left}px`,
+            top: `${srcRect.top}px`,
+            width: `${srcRect.width}px`,
+            height: `${srcRect.height}px`,
+            borderRadius: '18px',
+            border: '2px solid #111111',
+            background: '#FFFDF7',
+            opacity: '0.85'
+          });
+          document.body.appendChild(ghost);
+          const anim = ghost.animate([
+            { transform: 'translate3d(0,0,0) scale(1,1)', opacity: 0.8 },
+            {
+              transform: `translate3d(${toRect.left - srcRect.left}px, ${toRect.top - srcRect.top}px, 0) scale(${toRect.width / srcRect.width}, ${toRect.height / srcRect.height})`,
+              opacity: 0
+            }
+          ], { duration: 380, easing: SPRING_SMOOTH });
+          anim.onfinish = () => ghost.remove();
+          anim.oncancel = () => ghost.remove();
+        });
+      }
+    };
+  }
+
+  // ── 6. WRAP: toggleTheme (Radial Clip-Path Morph via View Transitions) ───
+  const origToggleTheme = window.toggleTheme;
+  if (typeof origToggleTheme === 'function') {
+    window.toggleTheme = function () {
+      if (prefersReducedMotion() || !document.startViewTransition) {
+        origToggleTheme.apply(this, arguments);
+        return;
+      }
+      const x = lastThemeClick.x;
+      const y = lastThemeClick.y;
+      const maxR = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      document.documentElement.style.setProperty('--jr-vt-x', `${x}px`);
+      document.documentElement.style.setProperty('--jr-vt-y', `${y}px`);
+      document.documentElement.style.setProperty('--jr-vt-r', `${Math.ceil(maxR)}px`);
+      document.documentElement.classList.add('jr-theme-transition');
+
+      try {
+        const vt = document.startViewTransition(() => {
+          origToggleTheme.call(window);
+        });
+        vt.finished.finally(() => {
+          document.documentElement.classList.remove('jr-theme-transition');
+        });
+      } catch (e) {
+        document.documentElement.classList.remove('jr-theme-transition');
+        origToggleTheme.apply(this, arguments);
+      }
+    };
+  }
+
+  // ── 7. WRAP: showToast (Spring Exit instead of hard opacity fade) ────────
+  const origShowToast = window.showToast;
+  if (typeof origShowToast === 'function') {
+    window.showToast = function (msg, type = 'info') {
+      const c = document.getElementById('toastContainer');
+      if (!c || prefersReducedMotion()) {
+        origShowToast.apply(this, arguments);
+        return;
+      }
+      const colors = {
+        success: 'bg-[#B9D256] text-[#111111]',
+        error: 'bg-[#F25019] text-white',
+        info: 'bg-[#FFD426] text-[#111111]'
+      };
+      const icons = { success: '✓', error: '✕', info: 'ℹ' };
+      const t = document.createElement('div');
+      t.className = `toast flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-[#111111] shadow-[0_3px_0_#111111] text-xs font-extrabold ${colors[type] || colors.info}`;
+      const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml(msg) : String(msg);
+      t.innerHTML = `<span>${icons[type] || 'ℹ'}</span> <span>${esc}</span>`;
+      c.appendChild(t);
+      setTimeout(() => {
+        t.classList.add('jr-toast-exit');
+        setTimeout(() => t.remove(), 240);
+      }, 3100);
+    };
+  }
+
+  // ── 8. WRAP: Admin View Mode (FLIP Morph List ↔ Card + Sliding Pill) ─────
+  const origSetAdminViewMode = window.setAdminViewMode;
+  if (typeof origSetAdminViewMode === 'function') {
+    window.setAdminViewMode = function (mode) {
+      const before = captureCardRects();
+      origSetAdminViewMode.apply(this, arguments);
+      requestAnimationFrame(() => {
+        playCardFlip(before);
+        refreshAllMorphPills();
+      });
+    };
+  }
+
+  const origRenderCards = window.renderCards;
+  if (typeof origRenderCards === 'function') {
+    let skipNextCardStagger = false;
+    // Wrap setAdminViewMode to suppress stagger on FLIP morph
+    if (typeof origSetAdminViewMode === 'function') {
+      const wrappedMode = window.setAdminViewMode;
+      window.setAdminViewMode = function (mode) {
+        skipNextCardStagger = true;
+        try {
+          wrappedMode.apply(this, arguments);
+        } finally {
+          setTimeout(() => { skipNextCardStagger = false; }, 60);
+        }
+      };
+    }
+
+    window.renderCards = function () {
+      origRenderCards.apply(this, arguments);
+      if (!skipNextCardStagger && !prefersReducedMotion()) {
+        const cards = document.querySelectorAll('#employeeList [data-idx]');
+        staggerItems(cards, { cls: 'jr-stagger-fast', cap: 10 });
+      }
+    };
+  }
+
+  // ── 9. WRAP: Admin Tabs (Morph Pill + Stagger) ───────────────────────────
+  const origSwitchScheduleSubTab = window.switchScheduleSubTab;
+  if (typeof origSwitchScheduleSubTab === 'function') {
+    window.switchScheduleSubTab = function (subTab) {
+      origSwitchScheduleSubTab.apply(this, arguments);
+      requestAnimationFrame(() => {
+        refreshAllMorphPills();
+        if (subTab === 'hours') {
+          staggerItems(document.querySelectorAll('#divisionShiftFormsContainer > div'), { cls: 'jr-stagger-fast', cap: 6 });
+        }
+      });
+    };
+  }
+
+  const origSelectScheduleDivisionTab = window.selectScheduleDivisionTab;
+  if (typeof origSelectScheduleDivisionTab === 'function') {
+    window.selectScheduleDivisionTab = function () {
+      origSelectScheduleDivisionTab.apply(this, arguments);
+      requestAnimationFrame(() => {
+        refreshAllMorphPills();
+        staggerItems(document.querySelectorAll('#monthlyRosterMatrixContainer tbody tr'), { cls: 'jr-stagger-fast', cap: 8 });
+      });
+    };
+  }
+
+  const origSwitchPayrollSubTab = window.switchPayrollSubTab;
+  if (typeof origSwitchPayrollSubTab === 'function') {
+    window.switchPayrollSubTab = function (tab) {
+      origSwitchPayrollSubTab.apply(this, arguments);
+      requestAnimationFrame(() => {
+        refreshAllMorphPills();
+        const panel = document.getElementById('payrollPanel-' + tab);
+        if (!panel) return;
+        const items = panel.querySelectorAll('.jr-card, tbody tr');
+        staggerItems(items, { cls: 'jr-stagger-fast', cap: 10 });
+      });
+    };
+  }
+
+  // Badge spring pop when cycling shift code in roster matrix
+  const origCycleEmployeeDayCode = window.cycleEmployeeDayCode;
+  if (typeof origCycleEmployeeDayCode === 'function') {
+    window.cycleEmployeeDayCode = function (nik, dayNum) {
+      origCycleEmployeeDayCode.apply(this, arguments);
+      requestAnimationFrame(() => {
+        const btn = document.querySelector(`#monthlyRosterMatrixContainer button[onclick*="cycleEmployeeDayCode('${nik}', ${dayNum})"]`);
+        if (btn && !prefersReducedMotion()) {
+          btn.classList.remove('jr-badge-pop');
+          void btn.offsetWidth;
+          btn.classList.add('jr-badge-pop');
+        }
+      });
+    };
+  }
+
+  // Collapsible filter/sort panel morph
+  function morphTogglePanel(panelId, hideId) {
+    const panel = document.getElementById(panelId);
+    const other = document.getElementById(hideId);
+    if (other) other.classList.add('hidden');
+    if (!panel) return;
+    if (panel.classList.contains('hidden')) {
+      panel.classList.remove('hidden', 'jr-panel-morph-out');
+      if (!prefersReducedMotion()) {
+        panel.classList.remove('jr-panel-morph-in');
+        void panel.offsetWidth;
+        panel.classList.add('jr-panel-morph-in');
+      }
+    } else if (prefersReducedMotion()) {
+      panel.classList.add('hidden');
+    } else {
+      panel.classList.remove('jr-panel-morph-in');
+      panel.classList.add('jr-panel-morph-out');
+      setTimeout(() => {
+        panel.classList.add('hidden');
+        panel.classList.remove('jr-panel-morph-out');
+      }, 190);
+    }
+  }
+  if (typeof window.toggleFilters === 'function') {
+    window.toggleFilters = function () { morphTogglePanel('filtersPanel', 'sortPanel'); };
+  }
+  if (typeof window.toggleSort === 'function') {
+    window.toggleSort = function () { morphTogglePanel('sortPanel', 'filtersPanel'); };
+  }
+
+  // ── 10. WRAP: Karyawan Salary Reveal Morph ───────────────────────────────
+  const origToggleSalary = window.toggleEmpSalaryVisibility;
+  if (typeof origToggleSalary === 'function') {
+    window.toggleEmpSalaryVisibility = function () {
+      origToggleSalary.apply(this, arguments);
+      const amtEl = document.getElementById('empPayrollNetAmount');
+      const eyeBtn = document.getElementById('empPayrollEyeBtn');
+      if (amtEl && !prefersReducedMotion()) {
+        amtEl.classList.remove('jr-salary-morph');
+        void amtEl.offsetWidth;
+        amtEl.classList.add('jr-salary-morph');
+      }
+      if (eyeBtn && !prefersReducedMotion()) {
+        eyeBtn.classList.remove('jr-badge-pop');
+        void eyeBtn.offsetWidth;
+        eyeBtn.classList.add('jr-badge-pop');
+      }
+    };
+  }
+
+  // ── 11. Observers for dynamic async lists (History & Payroll) ────────────
+  function observeAndStagger(id, itemSelector, cls = 'jr-stagger-fast') {
+    const el = document.getElementById(id);
+    if (!el || typeof MutationObserver === 'undefined') return;
+    const obs = new MutationObserver(() => {
+      if (prefersReducedMotion()) return;
+      const items = el.querySelectorAll(itemSelector);
+      if (items.length > 0) staggerItems(items, { cls, cap: 10, restart: false });
+    });
+    obs.observe(el, { childList: true });
+  }
+
+  window.addEventListener('resize', () => {
+    refreshAllMorphPills();
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    decorateSparkles();
+    observeAndStagger('personalHistoryList', ':scope > div');
+    observeAndStagger('empMyMonthStrip', ':scope > div', 'jr-stagger-side');
+    setTimeout(refreshAllMorphPills, 120);
+  });
+})();
+</script>
+
 </body>
 </html>
