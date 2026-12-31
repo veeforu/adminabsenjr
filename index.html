@@ -680,9 +680,10 @@
     (function() {
       try {
         const savedTheme = localStorage.getItem('absensi_theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        if (savedTheme === 'dark') {
           document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
         }
       } catch (e) {}
     })();
@@ -908,6 +909,137 @@
     .jr-modal-closing .modal-slide {
       animation: jrSheetOut 0.2s var(--jr-ease-exit) both !important;
     }
+
+
+  /* ═══ JR UX UPGRADE: BLUR, GENIE EFFECT, LIVE SYNC & CONFIRM POPUP ═══ */
+  .modal-backdrop {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+  @keyframes jrBackdropIn {
+    from { opacity: 0; backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); }
+    to   { opacity: 1; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  }
+  @keyframes jrBackdropOut {
+    from { opacity: 1; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    to   { opacity: 0; backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); }
+  }
+
+  .jr-genie-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    border-radius: 16px;
+    border: 2px solid #111111;
+    background: var(--card, #ffffff);
+    box-shadow: 0 10px 28px rgba(17, 17, 17, 0.28);
+    overflow: hidden;
+    transform-origin: center center;
+    will-change: transform, opacity, border-radius;
+  }
+  .jr-genie-status-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 10000;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 2px solid #111111;
+    background: #0E4194;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(14, 65, 148, 0.35);
+    will-change: transform, opacity;
+  }
+  @keyframes jrGenieLandPulse {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255, 212, 38, 0.45); }
+    100% { transform: scale(1); }
+  }
+  .jr-genie-land {
+    animation: jrGenieLandPulse 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Live sync report banner inside modals & employee header */
+  .jr-live-sync-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    margin: 0;
+    font-size: 11px;
+    font-weight: 800;
+    border-bottom: 2px solid #111111;
+    background: #FFF7D6;
+    color: #111111;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .jr-live-sync-banner.is-syncing {
+    background: #E0ECFF;
+    color: #0E4194;
+  }
+  .jr-live-sync-banner.is-queued {
+    background: #FFEDD5;
+    color: #9A3412;
+  }
+  .jr-live-sync-banner.is-done {
+    background: #DCFCE7;
+    color: #166534;
+  }
+  .jr-live-sync-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 35%;
+    background: currentColor;
+    opacity: 0.45;
+    animation: jrLiveBarSlide 1.2s ease-in-out infinite;
+  }
+  @keyframes jrLiveBarSlide {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(350%); }
+  }
+
+  /* Confirm Save ScrollFade container */
+  .jr-confirm-scroll-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 2px solid var(--border, #111111);
+    background: var(--content, #f5f3ec);
+    --top-fade-h: 0px;
+    --bot-fade-h: 0px;
+  }
+  .jr-confirm-scroll-wrap::before,
+  .jr-confirm-scroll-wrap::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 8px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .jr-confirm-scroll-wrap::before {
+    top: 0;
+    height: var(--top-fade-h);
+    background: linear-gradient(to bottom, var(--content, #f5f3ec), transparent);
+  }
+  .jr-confirm-scroll-wrap::after {
+    bottom: 0;
+    height: var(--bot-fade-h);
+    background: linear-gradient(to top, var(--content, #f5f3ec), transparent);
+  }
+  .jr-confirm-scroll-inner {
+    max-height: 220px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+  }
 
     /* Fullscreen inner admin modals morph-slide */
     .jr-inner-modal-open > div {
@@ -1637,6 +1769,7 @@
         <button onclick="closeModal('schedule')" class="w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-center cursor-pointer text-[var(--foreground)] text-base font-bold flex-shrink-0">&times;</button>
       </div>
 
+      <div class="jr-live-sync-banner hidden"></div>
       <!-- Mode Sub-Tab: Matriks Bulanan vs Pengaturan Jam Shift -->
       <div class="px-3 py-2 border-b-2 border-[var(--card-border)] bg-[var(--card)] flex items-center justify-between gap-2 flex-shrink-0 flex-wrap">
         <div class="flex gap-1 bg-[var(--content)] p-1 rounded-xl border border-[var(--border)]">
@@ -1774,6 +1907,7 @@
         <h2 class="text-base font-bold">Koneksi & Sinkronisasi 2 Arah</h2>
         <button onclick="closeModal('import')" class="w-8 h-8 rounded-lg hover:bg-[var(--content)] flex items-center justify-center cursor-pointer text-[var(--muted-foreground)] font-bold text-lg">&times;</button>
       </div>
+      <div class="jr-live-sync-banner hidden"></div>
       <div class="flex-1 overflow-auto p-5 space-y-4">
         <div class="p-3.5 rounded-2xl bg-[#B9D256]/35 border-2 border-[var(--border)] flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -1887,6 +2021,19 @@
             </button>
           </div>
         </div>
+        <div class="p-4 rounded-2xl bg-[#FEE2E2]/70 border-2 border-[#111111] space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold text-[#991B1B]">Hapus Data Presensi &amp; Roster</h3>
+              <p class="text-[11px] text-[#7F1D1D] leading-relaxed mt-0.5">
+                Menghapus seluruh data presensi &amp; roster bulanan di perangkat &amp; Spreadsheet. <strong>Link Apps Script, URL Spreadsheet, rumus, kode script, PIN Admin/Karyawan, Master Karyawan, &amp; Jam Divisi tetap dipertahankan.</strong>
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="clearAllDataExceptPinAndMaster()" class="w-full py-2.5 text-xs font-extrabold rounded-xl bg-[var(--error)] text-white border-2 border-[#111111] shadow-[0_2px_0_#111111] cursor-pointer">
+            🗑️ Hapus Data (Pertahankan Rumus, Link &amp; PIN)
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1901,6 +2048,7 @@
         <h2 id="addModalTitle" class="text-base font-bold">Tambah Karyawan</h2>
         <button onclick="closeModal('add')" class="w-8 h-8 rounded-lg hover:bg-[var(--content)] flex items-center justify-center cursor-pointer text-[var(--muted-foreground)] font-bold text-lg">&times;</button>
       </div>
+      <div class="jr-live-sync-banner hidden"></div>
       <div class="flex-1 overflow-auto p-5">
         <form id="employeeForm" class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
@@ -2080,6 +2228,7 @@
           </div>
         </div>
       </div>
+      <div class="jr-live-sync-banner hidden"></div>
 
       <!-- Compact Sub-Tabs Row -->
       <div class="border-b-2 border-[var(--card-border)] bg-[var(--card)] flex-shrink-0">
@@ -2501,7 +2650,7 @@
           Yakin ingin menghapus <strong>SEMUA data presensi dan roster bulanan</strong> di aplikasi &amp; Spreadsheet?
         </p>
         <p class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--border)] rounded-xl p-3">
-          PIN Admin, PIN Karyawan, Master Karyawan, serta Master Shift &amp; Jam Divisi akan tetap dipertahankan.
+          URL Spreadsheet, link Apps Script, rumus, PIN Admin, PIN Karyawan, Master Karyawan, serta Master Shift &amp; Jam Divisi akan tetap dipertahankan.
         </p>
         <div class="grid grid-cols-2 gap-3">
           <button type="button" onclick="closeModal('confirm-clear')" class="py-3 text-sm font-bold rounded-2xl bg-[var(--content)] text-[var(--foreground)] jr-btn cursor-pointer">Batal</button>
@@ -9209,6 +9358,617 @@ window.addEventListener('DOMContentLoaded', init);
   }
   updateRetroLoginClock();
   setInterval(updateRetroLoginClock, 1000);
+})();
+</script>
+
+<!-- Dropdown scroll fade list: ganti popup bawaan <select> & <datalist> -->
+<style>
+  .sfl { position: fixed; z-index: 100000; overflow-y: auto; overscroll-behavior: contain; padding: 6px;
+    background: var(--content); color: var(--foreground); border: 2px solid var(--border); border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.28); font-size: 12px; font-weight: 700;
+    --t: 0px; --b: 0px;
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--t), #000 calc(100% - var(--b)), transparent);
+            mask-image: linear-gradient(transparent, #000 var(--t), #000 calc(100% - var(--b)), transparent); }
+  .sfl > div { padding: 9px 12px; border-radius: 9px; cursor: pointer; opacity: 0; transform: translateY(10px) scale(.9);
+    transition: opacity .25s ease, transform .35s cubic-bezier(.16,1,.3,1); }
+  .sfl > div.in { opacity: 1; transform: none; }
+  .sfl > div.act { background: color-mix(in srgb, var(--foreground) 12%, transparent); }
+  .sfl > div[aria-selected="true"] { background: #FFD426; color: #111; }
+  .sfl > div[aria-disabled="true"] { opacity: .4; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .sfl > div { transition: none; transform: none; } }
+</style>
+<script id="scroll-fade-dropdown">
+(function () {
+  let box, anchor, io, act = -1, touch;
+  const isSelect = el => el && el.matches && el.matches('select:not([multiple]):not([size]):not(:disabled)');
+  const listInput = el => el && el.matches && el.matches('input[list], input[data-sfl]:not(:disabled)');
+
+  function close() {
+    if (!box) return;
+    io.disconnect(); box.remove();
+    anchor.removeAttribute('aria-expanded'); anchor.removeAttribute('aria-activedescendant');
+    box = anchor = null;
+  }
+  function fade() {
+    box.style.setProperty('--t', Math.min(box.scrollTop, 32) + 'px');
+    box.style.setProperty('--b', Math.max(0, Math.min(box.scrollHeight - box.clientHeight - box.scrollTop, 32)) + 'px');
+  }
+  function place() {
+    if (!anchor.isConnected || !anchor.offsetParent) return close();
+    const r = anchor.getBoundingClientRect();
+    const below = innerHeight - r.bottom - 12, above = r.top - 12, up = below < 200 && above > below;
+    const w = Math.min(Math.max(r.width, 180), innerWidth - 16);
+    Object.assign(box.style, {
+      width: w + 'px', left: Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px',
+      maxHeight: Math.max(120, Math.min(260, up ? above : below)) + 'px',
+      top: up ? 'auto' : r.bottom + 6 + 'px', bottom: up ? innerHeight - r.top + 6 + 'px' : 'auto'
+    });
+    fade();
+  }
+  function highlight(i) {
+    const items = box.children;
+    if (items[act]) items[act].classList.remove('act');
+    act = i;
+    items[i].classList.add('act');
+    anchor.setAttribute('aria-activedescendant', items[i].id);
+    items[i].scrollIntoView({ block: 'nearest' });
+  }
+  function pick(value) {
+    const el = anchor;
+    close();
+    const changed = el.value !== value;
+    el.value = value;
+    if (changed) {
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  function open(el, filter) {
+    close();
+    let opts;
+    if (el.tagName === 'SELECT') {
+      opts = [...el.options].filter(o => !o.hidden).map(o => ({ value: o.value, text: o.text, off: o.disabled, sel: o.selected }));
+    } else {
+      // lepas atribut list agar popup bawaan tidak ikut muncul
+      if (el.getAttribute('list')) { el.dataset.sfl = el.getAttribute('list'); el.removeAttribute('list'); el.autocomplete = 'off'; }
+      const q = filter ? el.value.trim().toLowerCase() : '';
+      opts = [...(document.getElementById(el.dataset.sfl)?.options || [])]
+        .map(o => ({ value: o.value, text: [...new Set([o.value, o.label])].filter(Boolean).join(' · ') }))
+        .filter(o => o.text.toLowerCase().includes(q));
+    }
+    if (!opts.length) return;
+    anchor = el; act = -1;
+    box = document.createElement('div');
+    box.className = 'sfl'; box.setAttribute('role', 'listbox');
+    opts.forEach((o, i) => {
+      const d = document.createElement('div');
+      d.id = 'sfl-' + i; d.textContent = o.text; d.dataset.value = o.value;
+      d.setAttribute('role', 'option');
+      d.setAttribute('aria-selected', !!o.sel);
+      if (o.off) d.setAttribute('aria-disabled', 'true');
+      d.onclick = () => { if (!o.off) pick(o.value); };
+      box.appendChild(d);
+    });
+    // klik di panel tidak boleh memindahkan fokus atau menutup modal di belakangnya
+    box.onmousedown = e => e.preventDefault();
+    box.onclick = e => e.stopPropagation();
+    box.onscroll = fade;
+    document.body.appendChild(box);
+    el.setAttribute('aria-expanded', 'true');
+    place();
+    const selected = box.querySelector('[aria-selected="true"]');
+    if (selected) box.scrollTop = selected.offsetTop - box.clientHeight / 2;
+    fade();
+    io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.intersectionRatio >= .4)),
+      { root: box, threshold: [0, .4] });
+    [...box.children].forEach(d => io.observe(d));
+  }
+  function toggle(el) { el.focus(); anchor === el ? close() : open(el); }
+
+  document.addEventListener('mousedown', e => {
+    if (box && !box.contains(e.target) && e.target !== anchor) close();
+    if (isSelect(e.target) && e.button === 0) { e.preventDefault(); toggle(e.target); }
+  }, true);
+  document.addEventListener('touchstart', e => { touch = e.touches[0]; if (box && !box.contains(e.target) && e.target !== anchor) close(); }, { capture: true, passive: true });
+  document.addEventListener('touchend', e => {
+    const t = e.changedTouches[0];
+    if (!isSelect(e.target) || !touch || Math.hypot(t.clientX - touch.clientX, t.clientY - touch.clientY) > 10) return;
+    e.preventDefault(); toggle(e.target);
+  }, { capture: true, passive: false });
+
+  document.addEventListener('focusin', e => { if (listInput(e.target)) open(e.target); });
+  document.addEventListener('click', e => { if (listInput(e.target) && !box) open(e.target); }, true);
+  document.addEventListener('input', e => { if (e.isTrusted && listInput(e.target)) open(e.target, true); });
+  document.addEventListener('focusout', e => { if (e.target === anchor) close(); });
+
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if (!box) {
+      if ((isSelect(el) && ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) || (listInput(el) && e.key === 'ArrowDown')) {
+        e.preventDefault(); open(el);
+      }
+      return;
+    }
+    if (e.key === 'Tab') return close();
+    const n = box.children.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      const start = act >= 0 ? act : [...box.children].findIndex(d => d.getAttribute('aria-selected') === 'true');
+      highlight(start < 0 ? (step > 0 ? 0 : n - 1) : (start + step + n) % n);
+    } else if (e.key === 'Enter' && act >= 0) box.children[act].click();
+    else if (e.key === 'Escape') close();
+    else { if (e.key === 'Enter') close(); return; }
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+
+  addEventListener('resize', () => box && place());
+  addEventListener('scroll', e => { if (box && e.target !== box) place(); }, true);
+})();
+</script>
+
+
+  <!-- ════════════════════════════════════════════════════════════════════════ -->
+  <!-- MODAL: KONFIRMASI SIMPAN DATA (PREVIEW SEBELUM SIMPAN & SINKRON)         -->
+  <!-- ════════════════════════════════════════════════════════════════════════ -->
+  <div id="modal-confirm-save" class="fixed inset-0 z-[80] hidden">
+    <div class="modal-backdrop absolute inset-0 bg-black/60" onclick="jrCancelConfirmSave()"></div>
+    <div class="modal-slide absolute bottom-0 left-0 right-0 md:bottom-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-md md:rounded-3xl md:border-[3px] md:shadow-[6px_6px_0_#111111] bg-[var(--background)] border-t-[3px] border-[#111111] rounded-t-3xl flex flex-col overflow-hidden safe-bottom max-h-[85vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b-2 border-[var(--card-border)] bg-[#FFD426] text-[#111111]">
+        <div class="min-w-0">
+          <h2 id="jrConfirmSaveTitle" class="text-sm font-extrabold truncate">Konfirmasi Simpan Data</h2>
+          <p id="jrConfirmSaveSubtitle" class="text-[11px] font-semibold opacity-85 truncate">Periksa kembali rincian yang akan disimpan</p>
+        </div>
+        <button type="button" onclick="jrCancelConfirmSave()" class="w-8 h-8 rounded-lg bg-white/80 hover:bg-white border border-[#111111] flex items-center justify-center cursor-pointer text-[#111111] font-bold text-lg flex-shrink-0">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-hidden flex flex-col">
+        <div class="jr-confirm-scroll-wrap" id="jrConfirmScrollWrap">
+          <div class="jr-confirm-scroll-inner space-y-1.5" id="jrConfirmSaveList"></div>
+        </div>
+        <p id="jrConfirmSaveNote" class="text-[11px] text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 hidden"></p>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="jrCancelConfirmSave()" class="py-2.5 text-xs font-extrabold rounded-2xl bg-[var(--content)] text-[var(--foreground)] border-2 border-[#111111] shadow-[0_2px_0_#111111] cursor-pointer">Batal</button>
+          <button type="button" id="jrConfirmSaveOkBtn" onclick="jrExecuteConfirmSave()" class="py-2.5 text-xs font-extrabold rounded-2xl bg-[#0E4194] text-white border-2 border-[#111111] shadow-[0_2px_0_#111111] cursor-pointer">Ya, Simpan &amp; Sinkron</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script id="jr-ux-upgrade-engine">
+(function () {
+  // ── 1. Track last clicked button for Genie Effect return target ──
+  window.__jrLastTriggerEl = null;
+  const __jrModalTriggerMap = {};
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('button, a, [role="button"]') : null;
+    if (!btn) return;
+    if (btn.closest('#modal-confirm-save')) return;
+    const insideModal = btn.closest('[id^="modal-"]');
+    if (!insideModal) {
+      window.__jrLastTriggerEl = btn;
+    }
+  }, true);
+
+  // ── 2. Genie Effect Helper ──
+  function jrGetFallbackTarget(modalId) {
+    if (__jrModalTriggerMap[modalId] && document.body.contains(__jrModalTriggerMap[modalId])) {
+      return __jrModalTriggerMap[modalId];
+    }
+    if (window.__jrLastTriggerEl && document.body.contains(window.__jrLastTriggerEl)) {
+      return window.__jrLastTriggerEl;
+    }
+    const selectors = {
+      add: 'button[onclick*="openAddModal"], button[onclick*="openModal(\'add\')"]',
+      schedule: 'button[onclick*="openSchedule"], button[onclick*="openModal(\'schedule\')"]',
+      payroll: 'button[onclick*="openPayroll"], button[onclick*="openModal(\'payroll\')"]',
+      import: 'button[onclick*="openImport"], button[onclick*="openModal(\'import\')"]',
+      kiosktools: 'button[onclick*="openKioskToolsMenu"]',
+      changepin: 'button[onclick*="openChangePinModal"], button[onclick*="openModal(\'account\')"]',
+      account: 'button[onclick*="openModal(\'account\')"]'
+    };
+    if (selectors[modalId]) {
+      const el = document.querySelector(selectors[modalId]);
+      if (el && el.offsetParent !== null) return el;
+    }
+    return document.getElementById('bgSyncBadge') || document.querySelector('header button');
+  }
+
+  window.jrPlayGenieEffect = function (sourceEl, targetEl, opts) {
+    try {
+      if (!sourceEl || !targetEl) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const sRect = sourceEl.getBoundingClientRect();
+      const tRect = targetEl.getBoundingClientRect();
+      if (!sRect.width || !sRect.height || !tRect.width || !tRect.height) return;
+
+      const ghost = document.createElement('div');
+      ghost.className = 'jr-genie-ghost';
+      ghost.style.left = sRect.left + 'px';
+      ghost.style.top = sRect.top + 'px';
+      ghost.style.width = sRect.width + 'px';
+      ghost.style.height = sRect.height + 'px';
+      ghost.style.background = (opts && opts.bg) || 'linear-gradient(135deg, rgba(255,212,38,0.88), rgba(14,65,148,0.22))';
+      document.body.appendChild(ghost);
+
+      const dx = (tRect.left + tRect.width / 2) - (sRect.left + sRect.width / 2);
+      const dy = (tRect.top + tRect.height / 2) - (sRect.top + sRect.height / 2);
+      const sx = Math.max(0.08, Math.min(0.45, tRect.width / sRect.width));
+      const sy = Math.max(0.08, Math.min(0.45, tRect.height / sRect.height));
+
+      const anim = ghost.animate([
+        { transform: 'translate(0px, 0px) scale(1, 1) skewX(0deg)', opacity: 0.92, borderRadius: '20px' },
+        { transform: `translate(${dx * 0.55}px, ${dy * 0.55}px) scale(${(1 + sx) * 0.36}, ${(1 + sy) * 0.52}) skewX(${dx > 0 ? -10 : 10}deg)`, opacity: 0.72, borderRadius: '28px', offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) skewX(0deg)`, opacity: 0.08, borderRadius: '999px' }
+      ], {
+        duration: 420,
+        easing: 'cubic-bezier(0.32, 0.72, 0.18, 1)',
+        fill: 'forwards'
+      });
+
+      anim.onfinish = () => {
+        ghost.remove();
+        targetEl.classList.remove('jr-genie-land');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('jr-genie-land');
+        setTimeout(() => targetEl.classList.remove('jr-genie-land'), 460);
+      };
+    } catch (e) {}
+  };
+
+  window.jrTriggerSyncStatusGenie = function (label, fromEl) {
+    try {
+      const badge = document.getElementById('bgSyncBadge');
+      if (!badge) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const bRect = badge.getBoundingClientRect();
+      const sRect = (fromEl && fromEl.getBoundingClientRect) ? fromEl.getBoundingClientRect() : null;
+      const startX = sRect && sRect.width ? (sRect.left + sRect.width / 2 - 60) : (window.innerWidth / 2 - 60);
+      const startY = sRect && sRect.height ? (sRect.top + sRect.height / 2 - 14) : (window.innerHeight * 0.42);
+      const endX = (bRect.width ? bRect.left : 20) + (bRect.width ? bRect.width / 2 - 60 : 0);
+      const endY = (bRect.height ? bRect.top : window.innerHeight - 48);
+
+      const chip = document.createElement('div');
+      chip.className = 'jr-genie-status-ghost';
+      chip.textContent = label || '⟳ Syncing...';
+      chip.style.left = Math.max(12, startX) + 'px';
+      chip.style.top = Math.max(12, startY) + 'px';
+      document.body.appendChild(chip);
+
+      const dx = endX - Math.max(12, startX);
+      const dy = endY - Math.max(12, startY);
+
+      const anim = chip.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 0.96 },
+        { transform: `translate(${dx * 0.45}px, ${dy * 0.35 - 24}px) scale(0.92)`, opacity: 0.92, offset: 0.5 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.55)`, opacity: 0.1 }
+      ], {
+        duration: 540,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      });
+
+      anim.onfinish = () => {
+        chip.remove();
+        badge.classList.remove('jr-genie-land');
+        void badge.offsetWidth;
+        badge.classList.add('jr-genie-land');
+        setTimeout(() => badge.classList.remove('jr-genie-land'), 460);
+      };
+    } catch (e) {}
+  };
+
+  // ── 3. Save Confirmation Preview Modal Controller ──
+  let __jrPendingConfirmFn = null;
+
+  function updateConfirmScrollFade() {
+    const wrap = document.getElementById('jrConfirmScrollWrap');
+    const sc = document.getElementById('jrConfirmSaveList');
+    if (!wrap || !sc) return;
+    const maxScroll = Math.max(0, sc.scrollHeight - sc.clientHeight);
+    wrap.style.setProperty('--top-fade-h', Math.min(36, Math.max(0, sc.scrollTop)) + 'px');
+    wrap.style.setProperty('--bot-fade-h', Math.min(36, Math.max(0, maxScroll - sc.scrollTop)) + 'px');
+  }
+
+  window.jrOpenConfirmSave = function (opts, onConfirm) {
+    const modal = document.getElementById('modal-confirm-save');
+    const titleEl = document.getElementById('jrConfirmSaveTitle');
+    const subEl = document.getElementById('jrConfirmSaveSubtitle');
+    const listEl = document.getElementById('jrConfirmSaveList');
+    const noteEl = document.getElementById('jrConfirmSaveNote');
+    const okBtn = document.getElementById('jrConfirmSaveOkBtn');
+    if (!modal || !listEl) {
+      if (typeof onConfirm === 'function') onConfirm();
+      return;
+    }
+
+    titleEl.textContent = (opts && opts.title) || 'Konfirmasi Simpan Data';
+    subEl.textContent = (opts && opts.subtitle) || 'Periksa kembali rincian yang akan disimpan';
+    okBtn.textContent = (opts && opts.confirmText) || 'Ya, Simpan & Sinkron';
+    if (opts && opts.confirmClass) {
+      okBtn.className = opts.confirmClass;
+    } else {
+      okBtn.className = 'py-2.5 text-xs font-extrabold rounded-2xl bg-[#0E4194] text-white border-2 border-[#111111] shadow-[0_2px_0_#111111] cursor-pointer';
+    }
+
+    const items = (opts && Array.isArray(opts.items)) ? opts.items : [];
+    listEl.innerHTML = items.map(it => {
+      const k = String(it.label || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const v = String(it.value ?? '-').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<div class="flex items-start justify-between gap-3 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <span class="text-[11px] font-bold text-[var(--muted-foreground)] flex-shrink-0">${k}</span>
+        <span class="text-[11px] font-extrabold text-[var(--foreground)] text-right break-words">${v}</span>
+      </div>`;
+    }).join('');
+
+    if (opts && opts.note) {
+      noteEl.textContent = opts.note;
+      noteEl.classList.remove('hidden');
+    } else {
+      noteEl.classList.add('hidden');
+    }
+
+    __jrPendingConfirmFn = typeof onConfirm === 'function' ? onConfirm : null;
+    modal.classList.remove('hidden');
+    listEl.onscroll = updateConfirmScrollFade;
+    setTimeout(updateConfirmScrollFade, 40);
+  };
+
+  window.jrCancelConfirmSave = function () {
+    __jrPendingConfirmFn = null;
+    const modal = document.getElementById('modal-confirm-save');
+    if (modal) modal.classList.add('hidden');
+  };
+
+  window.jrExecuteConfirmSave = function () {
+    const fn = __jrPendingConfirmFn;
+    const modal = document.getElementById('modal-confirm-save');
+    const okBtn = document.getElementById('jrConfirmSaveOkBtn');
+    __jrPendingConfirmFn = null;
+    if (modal) modal.classList.add('hidden');
+    if (typeof window.jrTriggerSyncStatusGenie === 'function') {
+      window.jrTriggerSyncStatusGenie('⟳ Menyimpan & sync...', okBtn);
+    }
+    if (typeof fn === 'function') fn();
+  };
+
+  // ── 4. Live Sync Report Banner Updater ──
+  window.jrSyncState = { state: 'idle', text: '', count: 0 };
+
+  window.jrRefreshLiveSyncBanners = function () {
+    const banners = document.querySelectorAll('.jr-live-sync-banner');
+    if (!banners.length) return;
+    let pendingCount = 0;
+    try {
+      if (typeof loadPendingAttendanceQueue === 'function') {
+        pendingCount = loadPendingAttendanceQueue().length;
+      }
+    } catch (e) {}
+    const activeUploads = (typeof pendingAttendanceUploads === 'number') ? pendingAttendanceUploads : 0;
+    const flushing = (typeof isFlushingPendingQueue === 'boolean') ? isFlushingPendingQueue : false;
+    const st = window.jrSyncState || { state: 'idle', text: '', count: 0 };
+
+    const show = activeUploads > 0 || pendingCount > 0 || flushing || st.state === 'saving' || st.state === 'retrying' || st.state === 'queued' || st.state === 'done';
+
+    banners.forEach(banner => {
+      if (!show) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden', 'is-syncing', 'is-queued', 'is-done');
+      const isBusy = activeUploads > 0 || flushing || st.state === 'saving' || st.state === 'retrying';
+      const isQueued = !isBusy && (pendingCount > 0 || st.state === 'queued');
+      const isDone = !isBusy && !isQueued && st.state === 'done';
+
+      let icon = '⟳';
+      let msg = st.text || 'Sinkronisasi berjalan...';
+      if (isBusy) {
+        banner.classList.add('is-syncing');
+        icon = '⟳';
+        msg = st.text || (activeUploads > 0 ? `Menyimpan ${activeUploads} data ke Google Sheets...` : 'Mengirim ulang antrean sync...');
+      } else if (isQueued) {
+        banner.classList.add('is-queued');
+        icon = '⚠';
+        msg = `Antrean belum tersinkron: ${pendingCount || st.count} item tersimpan lokal`;
+      } else if (isDone) {
+        banner.classList.add('is-done');
+        icon = '✓';
+        msg = st.text || 'Semua data sudah tersinkron di Sheets';
+      }
+
+      const safeMsg = String(msg).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const retryBtn = isQueued && typeof flushPendingAttendanceQueue === 'function'
+        ? `<button type="button" onclick="flushPendingAttendanceQueue(true)" class="px-2 py-0.5 rounded-lg bg-white border border-[#111111] text-[10px] font-extrabold text-[#111111] cursor-pointer flex-shrink-0">Kirim Ulang</button>`
+        : '';
+      const bar = isBusy ? '<div class="jr-live-sync-bar"></div>' : '';
+      banner.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span>${icon}</span><span class="truncate">${safeMsg}</span></div>${retryBtn}${bar}`;
+    });
+  };
+
+  window.jrHasPendingSync = function () {
+    let qLen = 0;
+    try { if (typeof loadPendingAttendanceQueue === 'function') qLen = loadPendingAttendanceQueue().length; } catch (e) {}
+    const up = (typeof pendingAttendanceUploads === 'number') ? pendingAttendanceUploads : 0;
+    const fl = (typeof isFlushingPendingQueue === 'boolean') ? isFlushingPendingQueue : false;
+    return { busy: up > 0 || fl, queued: qLen, active: up > 0 || fl || qLen > 0 };
+  };
+
+  // Wrap updateBgSyncBadge to mirror status into live banners & genie pulse
+  if (typeof window.updateBgSyncBadge === 'function') {
+    const _origBadge = window.updateBgSyncBadge;
+    window.updateBgSyncBadge = function (state, text, count) {
+      const prevState = window.jrSyncState ? window.jrSyncState.state : 'idle';
+      window.jrSyncState = { state: state || 'idle', text: text || '', count: typeof count === 'number' ? count : 0 };
+      const res = _origBadge.apply(this, arguments);
+      window.jrRefreshLiveSyncBanners();
+      if ((state === 'saving' || state === 'retrying' || state === 'queued') && prevState !== state) {
+        window.jrTriggerSyncStatusGenie(state === 'queued' ? '⚠ Antrean lokal' : '⟳ Syncing...', window.__jrLastTriggerEl);
+      }
+      return res;
+    };
+  }
+
+  // Wrap openModal & closeModal for Genie Effect + pending sync warning
+  if (typeof window.openModal === 'function') {
+    const _origOpen = window.openModal;
+    window.openModal = function (id) {
+      if (id !== 'confirm-save' && id !== 'confirm-clear' && id !== 'photoview') {
+        if (window.__jrLastTriggerEl) __jrModalTriggerMap[id] = window.__jrLastTriggerEl;
+        const sync = window.jrHasPendingSync();
+        if (sync.active && typeof showToast === 'function' && ['add', 'schedule', 'payroll', 'import', 'changepin'].includes(id)) {
+          const wMsg = sync.busy
+            ? '⏳ Sinkronisasi sebelumnya masih berjalan — lihat status di atas form'
+            : `⚠ Ada ${sync.queued} antrean data belum tersinkron ke Sheets`;
+          setTimeout(() => showToast(wMsg, 'info'), 220);
+        }
+      }
+      const res = _origOpen.apply(this, arguments);
+      window.jrRefreshLiveSyncBanners();
+      return res;
+    };
+  }
+
+  if (typeof window.closeModal === 'function') {
+    const _origClose = window.closeModal;
+    window.closeModal = function (id) {
+      const modalEl = document.getElementById('modal-' + id);
+      if (modalEl && !modalEl.classList.contains('hidden') && ['add', 'schedule', 'payroll', 'import', 'kiosktools', 'changepin', 'account'].includes(id)) {
+        const panel = modalEl.querySelector('.modal-slide') || modalEl.firstElementChild || modalEl;
+        const target = jrGetFallbackTarget(id);
+        window.jrPlayGenieEffect(panel, target);
+      }
+      return _origClose.apply(this, arguments);
+    };
+  }
+
+  // Periodically keep live sync banners in sync while visible
+  setInterval(() => {
+    const sync = window.jrHasPendingSync();
+    if (sync.active) window.jrRefreshLiveSyncBanners();
+  }, 1800);
+})();
+</script>
+
+<script id="jr-admin-save-confirm-hooks">
+(function () {
+  // Wrap saveEmployee
+  if (typeof window.saveEmployee === 'function') {
+    const _origSaveEmp = window.saveEmployee;
+    window.saveEmployee = function () {
+      const nik = (document.getElementById('f-nik')?.value || '').trim().toUpperCase();
+      const nama = (document.getElementById('f-nama')?.value || '').trim();
+      const jabatan = (document.getElementById('f-jabatan')?.value || '').trim();
+      const shift = (document.getElementById('f-shift')?.value || '').trim();
+      const masuk = document.getElementById('f-jadwalMasuk')?.value || '-';
+      const keluar = document.getElementById('f-jadwalKeluar')?.value || '-';
+      const ei = parseInt(document.getElementById('f-editIndex')?.value || '-1');
+      if (!nik || !nama) return _origSaveEmp.apply(this, arguments);
+      window.jrOpenConfirmSave({
+        title: ei >= 0 ? 'Konfirmasi Edit Karyawan' : 'Konfirmasi Tambah Karyawan',
+        subtitle: 'Pastikan data karyawan sudah benar sebelum disimpan',
+        items: [
+          { label: 'NIK', value: nik },
+          { label: 'Nama', value: nama },
+          { label: 'Divisi', value: jabatan },
+          { label: 'Shift Hari Ini', value: `${shift} (${masuk} – ${keluar})` },
+          { label: 'No. HP', value: (document.getElementById('f-nohp')?.value || '').trim() || '-' }
+        ],
+        note: 'Data akan disimpan lokal dan otomatis disinkronkan ke Google Sheets.'
+      }, () => _origSaveEmp());
+    };
+  }
+
+  // Wrap saveMasterScheduleAll
+  if (typeof window.saveMasterScheduleAll === 'function') {
+    const _origSaveSched = window.saveMasterScheduleAll;
+    window.saveMasterScheduleAll = function () {
+      window.jrOpenConfirmSave({
+        title: 'Konfirmasi Simpan Jadwal',
+        subtitle: 'Jadwal bulanan & jam shift divisi akan diperbarui',
+        items: [
+          { label: 'Periode Roster', value: typeof activeRosterMonthKey !== 'undefined' ? activeRosterMonthKey : '-' },
+          { label: 'Divisi Aktif', value: typeof activeScheduleDivisionTab !== 'undefined' ? activeScheduleDivisionTab : '-' },
+          { label: 'Jumlah Karyawan', value: `${Array.isArray(employees) ? employees.length : 0} orang` }
+        ],
+        note: 'Perubahan jadwal akan diterapkan ke absensi hari ini dan dikirim ke Google Sheets.'
+      }, () => _origSaveSched());
+    };
+  }
+
+  // Wrap saveEditedPayrollItem
+  if (typeof window.saveEditedPayrollItem === 'function') {
+    const _origSavePayItem = window.saveEditedPayrollItem;
+    window.saveEditedPayrollItem = function () {
+      const nik = (document.getElementById('pe-nik')?.value || '').trim().toUpperCase();
+      const emp = Array.isArray(employees) ? employees.find(e => String(e.nik).toUpperCase() === nik) : null;
+      const thpText = (document.getElementById('pe-totalPreview')?.textContent || document.getElementById('pe-thpPreview')?.textContent || '').trim();
+      window.jrOpenConfirmSave({
+        title: 'Konfirmasi Edit Rincian Gaji',
+        subtitle: 'Periksa kembali nilai payroll karyawan ini',
+        items: [
+          { label: 'Karyawan', value: emp ? `${emp.nama} (${nik})` : nik },
+          { label: 'Periode', value: typeof activePayrollMonthKey !== 'undefined' ? activePayrollMonthKey : '-' },
+          { label: 'Estimasi THP', value: thpText || 'Sesuai form' }
+        ],
+        note: 'Gaji bersih dan override manual akan diperbarui di perangkat ini.'
+      }, () => _origSavePayItem());
+    };
+  }
+
+  // Wrap savePayrollToSheets (skip confirmation when silent === true)
+  if (typeof window.savePayrollToSheets === 'function') {
+    const _origSavePay = window.savePayrollToSheets;
+    window.savePayrollToSheets = function (silent) {
+      if (silent) return _origSavePay.apply(this, arguments);
+      window.jrOpenConfirmSave({
+        title: 'Konfirmasi Simpan & Sync Payroll',
+        subtitle: 'Kirim seluruh data payroll periode aktif ke Google Sheets',
+        items: [
+          { label: 'Periode', value: typeof activePayrollMonthKey !== 'undefined' ? activePayrollMonthKey : '-' },
+          { label: 'Jumlah Karyawan', value: `${Array.isArray(employees) ? employees.length : 0} orang` },
+          { label: 'Status Run', value: (document.getElementById('payrollRunStatusSelect')?.value || 'draft').toUpperCase() }
+        ],
+        note: 'Data akan tersimpan di Google Sheets & dibackup ke Google Drive.'
+      }, () => _origSavePay(false));
+    };
+  }
+
+  // Wrap saveAdminPinToSheets
+  if (typeof window.saveAdminPinToSheets === 'function') {
+    const _origSavePin = window.saveAdminPinToSheets;
+    window.saveAdminPinToSheets = function () {
+      const pinVal = (document.getElementById('adminPinInput')?.value || '').trim();
+      if (pinVal.length < 4) return _origSavePin.apply(this, arguments);
+      window.jrOpenConfirmSave({
+        title: 'Konfirmasi Ubah PIN Admin',
+        subtitle: 'PIN baru akan digunakan untuk membuka Mode Kios / Admin',
+        items: [
+          { label: 'Panjang PIN', value: `${pinVal.length} karakter` },
+          { label: 'Pratinjau', value: '•'.repeat(Math.max(0, pinVal.length - 2)) + pinVal.slice(-2) }
+        ],
+        note: 'PIN baru akan disimpan di perangkat ini dan disinkronkan ke Google Sheets.'
+      }, () => _origSavePin());
+    };
+  }
+
+  // Wrap saveGeofenceToSheets
+  if (typeof window.saveGeofenceToSheets === 'function') {
+    const _origSaveGeo = window.saveGeofenceToSheets;
+    window.saveGeofenceToSheets = function () {
+      const enabled = Boolean(document.getElementById('geofenceEnabledInput')?.checked);
+      const lat = (document.getElementById('geofenceLatInput')?.value || '').trim();
+      const lng = (document.getElementById('geofenceLngInput')?.value || '').trim();
+      const radius = (document.getElementById('geofenceRadiusInput')?.value || '100').trim();
+      window.jrOpenConfirmSave({
+        title: 'Konfirmasi Simpan Geofence',
+        subtitle: 'Batas lokasi absen karyawan akan diperbarui',
+        items: [
+          { label: 'Status Geofence', value: enabled ? 'Aktif' : 'Nonaktif' },
+          { label: 'Koordinat', value: (lat && lng) ? `${lat}, ${lng}` : '-' },
+          { label: 'Radius', value: `${radius} meter` }
+        ],
+        note: 'Pengaturan radius lokasi akan disimpan dan disinkronkan ke Google Sheets.'
+      }, () => _origSaveGeo());
+    };
+  }
 })();
 </script>
 
